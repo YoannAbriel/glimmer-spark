@@ -10,6 +10,8 @@ On [12 fresh Python issues](evaluation/explore/HOLDOUT.md), **direct fixed 7 in 
 
 One ticket already passed part of its baseline. With that ticket removed, the scores are **6/11, 6/11 and 7/11** respectively. These are single runs on a small sample. The earlier routing gain did not carry over.
 
+**Follow-up with developer tests.** We gave the agent a small reproduction script for each of those same issues. The [automatic retry loop](evaluation/explore/LOOP.md) solved **9/12** (8/11 strict). Seven passed immediately and two needed reasoning. The batch took 379 s including those checks. Separate grading took another 89 s. The scripts were written after the earlier results were known.
+
 ![Time from launch to the last test result](docs/holdout.svg)
 
 <details>
@@ -144,7 +146,9 @@ curl -q --noproxy '*' -i http://127.0.0.1:18042/v1/chat/completions \
 
 ## Propose a Python fix
 
-Give the experimental agent a local Git repository and an issue description. It searches Python sources, reads relevant sections and writes one patch for review. It can change multiple files. It never applies the patch or runs project code.
+Give the experimental agent a local Git repository and an issue description. It searches Python sources, reads relevant sections and writes one patch for review. It can change multiple files. The CLI leaves your checkout untouched and never runs project code.
+
+**Have a test that reproduces the bug?** [Enable automatic test and retry](evaluation/explore/LOOP.md) with the optional `checked` chat profile. It runs your Python check in an offline Docker container. It returns a passing patch for review or retries once with reasoning on the same engine. Neither attempt writes to your checkout.
 
 **Prefer chat?** [Start the optional repair adapter](evaluation/explore/CHAT.md) for one trusted repository. Ask `glimmer-repair` for a diff. If it fails your tests, try `glimmer-repair-reason` on the same engine with the default profile. The adapter runs separately from ordinary chat.
 

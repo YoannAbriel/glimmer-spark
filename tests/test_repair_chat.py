@@ -141,3 +141,59 @@ class RepairChatTests(unittest.IsolatedAsyncioTestCase):
                 else:
                     self.assertEqual(retry.status, 400)
         self.assertEqual(modes, ["fast", "fast"])
+
+    async def test_checked_profile_tests_retry_before_returning_it(self):
+        def generate(issue, mode):
+            return {
+                "diff": PATCH.replace("a+b", "a*b") if mode == "quick" else PATCH,
+                "calls": [{"prefill": mode == "quick"}],
+                "elapsed": 1,
+            }
+
+        server = chat.app(
+            "abc", generate, TOKEN, "checked", check=lambda diff: "+return a+b" in diff
+        )
+        async with TestClient(TestServer(server)) as client:
+            reply = await client.post(PATH, json=BODY, headers=AUTH)
+            self.assertEqual(reply.status, 200)
+            data = await reply.json()
+            self.assertEqual(data["choices"][0]["message"]["content"], PATCH)
+            self.assertEqual(data["repair"]["checks"], ["fail", "pass"])
+            self.assertEqual(data["repair"]["calls"], ["direct", "fast"])
+            self.assertTrue(data["repair"]["tested"])
+            self.assertFalse(data["repair"]["applied"])
+            bypass = await client.post(
+                PATH, json=dict(BODY, model="glimmer-repair-reason"), headers=AUTH
+            )
+            self.assertEqual(bypass.status, 400)
+
+    async def test_checked_never_serves_unverified_code(self):
+        def generate(issue, mode):
+            return {"diff": PATCH, "calls": [{}], "elapsed": 1}
+
+        with self.assertRaises(ValueError):
+            chat.app("abc", generate, TOKEN, "checked")
+        for verdict, expected in [(False, 422), (None, 503)]:
+            server = chat.app(
+                "abc", generate, TOKEN, "checked", check=lambda diff, v=verdict: v
+            )
+            async with TestClient(TestServer(server)) as client:
+                reply = await client.post(PATH, json=BODY, headers=AUTH)
+                self.assertEqual(reply.status, expected)
+                self.assertNotIn("return a+b", await reply.text())
+
+    async def test_reselect_only_for_missing_quick_patch(self):
+        def generate(issue, mode):
+            return {
+                "diff": PATCH if mode == "reselect" else "",
+                "calls": [{}],
+                "elapsed": 1,
+            }
+
+        server = chat.app("abc", generate, TOKEN, "checked", check=bool, reselect=True)
+        async with TestClient(TestServer(server)) as client:
+            reply = await client.post(PATH, json=BODY, headers=AUTH)
+            self.assertEqual(reply.status, 200)
+            meta = (await reply.json())["repair"]
+            self.assertEqual(meta["checks"], ["empty", "pass"])
+            self.assertEqual(meta["attempts"], ["quick", "reselect"])

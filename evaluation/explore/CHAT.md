@@ -35,10 +35,11 @@ PY
 
 ## Choosing the profile
 
-The operator chooses the default profile at startup. All four run at temperature zero. See the [comparison including tests](HOLDOUT.md).
+The operator chooses the default profile at startup. All profiles run at temperature zero. See the [comparison including tests](HOLDOUT.md).
 
 | `--profile` | Behavior |
 |---|---|
+| `checked` | [Automatic retry after an independent check](LOOP.md). Requires a local Docker image and an operator-provided Python probe. |
 | `direct` | Dedicated plain-text engine. Good starting point when time is tight. |
 | `fast` | Reasoning with a shortcut for selecting files. It can be the slowest option. |
 | `reopen` (default) | One code6 engine. Four matching files trigger reasoning. Direct edits can switch to reasoning on rejection. The agent can reopen a file mentioned in a rejected edit. |
@@ -46,7 +47,7 @@ The operator chooses the default profile at startup. All four run at temperature
 
 **Retry a failed fix on the same engine.** With `reopen` or `cap512`, select `glimmer-repair-reason` and send the original issue again. This requests `fast` with up to 2,048 tokens per call. Both aliases share one engine, snapshot and request slot. You decide whether to retry after reviewing or testing the patch. The server cannot see your test verdict or the previous answer. Dedicated `direct` and `fast` servers only advertise `glimmer-repair`.
 
-The adapter uses the benchmark's strict parser and search settings. It omits the CLI's extra location hints and longer retry. It also declines apparent comment-only patches. Use `GET /v1/models` with the bearer token to list the aliases. The response includes the snapshot revision, selected profile, initial route, call modes and agent time in `repair`. It always marks the diff as untested and unapplied.
+The adapter uses the benchmark's strict parser and search settings. It omits the CLI's extra location hints and longer retry. It also declines apparent comment-only patches. Use `GET /v1/models` with the bearer token to list the aliases. The response includes the snapshot revision, selected profile, initial route, call modes and agent time in `repair`. Only `checked` runs a probe. All profiles leave your checkout untouched.
 
 ## Did the retry change the answer?
 
@@ -59,6 +60,6 @@ We sent SymPy 15345 twice to one running `reopen` adapter with the original pack
 - Use one user message with a plain string up to 8,000 characters, at most 64 KiB of JSON. Only `model`, `messages`, optional `stream` and optional `temperature` (zero) are accepted. Disable tools, system prompts and history. Clients that require these features should use the regular chat gateway.
 - `stream: true` returns a buffered event stream once a complete patch is ready. It does not stream partial code. Only one repair runs at a time. A disconnect does not release the slot early.
 - HTTP 401 means the bearer token failed, 400 indicates unsupported input, 422 means no usable edit, 429 means busy and 503 indicates a generation failure. Check the lab before retrying.
-- The repository is fixed at startup. Only supported, committed UTF-8 Python files from Git HEAD are read. Restart after changing commits. Review every proposed diff in isolation. The adapter never runs tests, applies patches or executes model commands.
+- The repository is fixed at startup. Only supported, committed UTF-8 Python files from Git HEAD are read. Restart after changing commits. Review every proposed diff in isolation. In `checked` mode the adapter applies patches and runs a fixed test in a disposable offline container. Other profiles never execute the proposed code. No profile accepts shell commands or test scripts through the HTTP request.
 - Anyone with the token may receive excerpts of the repository. Use a trusted machine and client. Keep both ports private. Only the HTTP adapter on 127.0.0.1 port 18045 checks the token. Its internal lab engine on 127.0.0.1 port 18042 has no authentication. Local logs can contain private text.
 - The lab lock and idle checks still apply. Stop with Ctrl+C. This command never installs a service or changes the usual gateway.

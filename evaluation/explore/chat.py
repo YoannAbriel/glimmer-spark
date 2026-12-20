@@ -16,6 +16,7 @@ import quality
 from evaluation import suite
 
 from .agent import looks_comment_only
+from .loop import cycle, probe, require_red
 from .propose import call_modes, repository, valid_issue
 from .run import trial
 
@@ -65,7 +66,12 @@ def response(result, revision, stream, profile, model=MODEL):
             else ["direct"] * len(result["calls"]),
             "seconds": result["elapsed"],
             "applied": False,
-            "tested": False,
+            "tested": "checks" in result,
+            **(
+                {"checks": result["checks"], "attempts": result["attempts"]}
+                if "checks" in result
+                else {}
+            ),
         },
     }
     message = {"role": "assistant", "content": content}
@@ -98,7 +104,9 @@ def response(result, revision, stream, profile, model=MODEL):
     )
 
 
-def app(revision, generate, token, profile="reopen"):
+def app(revision, generate, token, profile="reopen", *, check=None, reselect=False):
+    if (profile == "checked") != (check is not None):
+        raise ValueError("Only the checked profile requires a test probe.")
     if (
         len(token) < 32
         or not token.isascii()
@@ -138,7 +146,27 @@ def app(revision, generate, token, profile="reopen"):
 
     def run(issue, mode):
         try:
-            return generate(issue, mode)
+            if mode != "checked":
+                return generate(issue, mode)
+            start = time.monotonic()
+            calls = []
+            attempts = []
+
+            def propose(attempt):
+                attempts.append(attempt)
+                candidate = generate(issue, attempt)
+                calls.extend(candidate["calls"])
+                return candidate
+
+            accepted, trace = cycle(propose, check, reselect=reselect)
+            return {
+                "diff": accepted["diff"] if accepted else "",
+                "route": "direct",
+                "calls": calls,
+                "checks": trace,
+                "attempts": attempts,
+                "elapsed": round(time.monotonic() - start, 4),
+            }
         except SystemExit as exc:
             # The lab guard uses SystemExit when the shared service becomes busy.
             raise RuntimeError("Lab stopped") from exc
@@ -171,6 +199,8 @@ def app(revision, generate, token, profile="reopen"):
             subprocess.SubprocessError,
         ):
             return error(503, "Generation unavailable.")
+        if mode == "checked" and not result["diff"]:
+            return error(422, "Neither attempt produced a patch that passed the probe.")
         if not result["diff"] or looks_comment_only(result["diff"]):
             return error(
                 422, "No usable edit. Try a shorter issue with a specific location."
@@ -196,11 +226,27 @@ def main():
     parser.add_argument("--port", type=int, default=18045)
     parser.add_argument(
         "--profile",
-        choices=("reopen", "cap512", "direct", "fast"),
+        choices=("reopen", "cap512", "direct", "fast", "checked"),
         default="reopen",
         help="Select a fixed agent profile for this server.",
     )
+    parser.add_argument(
+        "--probe", type=Path, help="Trusted Python assertion script for checked mode"
+    )
+    parser.add_argument(
+        "--image", help="Local Docker image pinned by digest for checked mode"
+    )
+    parser.add_argument(
+        "--reselect",
+        action="store_true",
+        help="Choose files again with a smaller budget after a missing edit in checked mode",
+    )
     args = parser.parse_args()
+    if args.profile == "checked":
+        if not args.probe or not args.image:
+            parser.error("checked requires --probe and --image")
+    elif args.probe or args.image or args.reselect:
+        parser.error("--probe, --image and --reselect require --profile checked")
     token = os.environ.pop("GLIMMER_REPAIR_TOKEN", "")
     revision, files = repository(args.repo)
 
@@ -214,9 +260,20 @@ def main():
             ask,
         )
 
+    check = None
+    if args.profile == "checked":
+        source = args.probe.read_text(encoding="utf-8")
+
+        def check(diff):
+            return probe(args.image, source, diff, files=files)
+
     try:
-        server = app(revision, generate, token, args.profile)
-    except ValueError as exc:
+        server = app(
+            revision, generate, token, args.profile, check=check, reselect=args.reselect
+        )
+        if check is not None:
+            require_red(check)
+    except (ValueError, RuntimeError, OSError, subprocess.SubprocessError) as exc:
         parser.error(str(exc))
     with suite.session("direct" if args.profile == "direct" else "code6", "repair") as (
         proc,

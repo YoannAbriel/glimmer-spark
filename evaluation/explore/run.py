@@ -56,6 +56,14 @@ def trial_input(task, label):
 
 
 def trial(ticket, label, ask):
+    if label == "reselect":
+        return solve(
+            ticket, lambda body: ask(dict(body, max_tokens=1024)), single_attempt=True
+        )
+    if label == "quick":
+        return solve(
+            ticket, lambda body: ask(body, prefill=True), fast=True, single_attempt=True
+        )
     if label in COMPACT:
         return repair(ticket, ask)
 

@@ -1,0 +1,246 @@
+{
+  "dataset": "a45b1fe4e2f0c8390b2b2938ac83e92ed5979000856808f3679c07812e9e6dcd",
+  "controls": {
+    "pytest-dev__pytest-10081": "11b88fc48ec955daa24535795efa5fffd44f342268b5f44a95ab85381f7d0d6f",
+    "django__django-11066": "e1120cecb7824940ad183ce216abbe111d6f461ec0afc32ff884d1c3ca1dd509",
+    "sympy__sympy-15345": "36aa794a8301d8ef59fc78ddcd2861747535865653df3cf2f1af036cdc9be184",
+    "sphinx-doc__sphinx-8621": "4bd01e9426ad752bd2d4a59ea2c41388d0b9b909bbc256821b8d0b08267d15a3",
+    "pytest-dev__pytest-5631": "e34bc36140dfd68313b54a07d3c7494960579c53b425728d51da65f0abdee0c0",
+    "django__django-11099": "9d3498b41f753ae49d39ccc6b00a84026fc7c6d4fd15912fab64c947451ca07c",
+    "sympy__sympy-15809": "10168e949b8bb8742b5f9e9ba588de0ce6a9f8b53a9b9fe0754cbb13780aaad4",
+    "sphinx-doc__sphinx-8721": "f90c361f71ce5d851e46cfd77e703df9267ed5ff3b81184d38a0141601e615a6",
+    "pytest-dev__pytest-5787": "b593bef14301677fab336d39bcf72d22c139f98d36c0908ad7c2667d3002e140",
+    "django__django-11163": "ec877cf4c7480997fa7d8d1efcb0bc178370d1ce50cc922d92608dd2ee09ca72",
+    "sympy__sympy-15875": "c11eacd74bfe0a7569fa2a69a819b2a1effec7e1dc5ad53f03280e275e4a2988",
+    "sphinx-doc__sphinx-9230": "3057420059298f359554e43aaae73ae929ed7e25527e691c7d4b7ab463acf761"
+  },
+  "wall": 111.1227,
+  "records": [
+    {
+      "task": "pytest-dev__pytest-10081",
+      "image": "swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-10081@sha256:58951c0d236ade36cd508d48e87819c488ed28c60abda963f8d4df99d89c030c",
+      "probe_sha": "11b88fc48ec955daa24535795efa5fffd44f342268b5f44a95ab85381f7d0d6f",
+      "attempts": [
+        {
+          "probe_seconds": 0,
+          "profile": "quick",
+          "opened": [
+            "src/_pytest/unittest.py",
+            "src/_pytest/debugging.py"
+          ],
+          "paths": [
+            "src/_pytest/unittest.py"
+          ],
+          "elapsed": 7.3368,
+          "snapshot_sha": "2e0e45dfd4af5188f55e6b26e8df0be279563f0c1c50f2d6d486bc90407754d0",
+          "calls": [
+            {
+              "request_sha": "5d227f69c413bc31da96c9b4e18076d39a1c841e29d759b43c090ee74d12e873",
+              "tokens": 28,
+              "wall": 2.2927,
+              "stop": "stop",
+              "cache_n": 0,
+              "prefill": true
+            },
+            {
+              "request_sha": "11a99d9d458cb0f0d7b6371bd18daf333209e77f18ec64b52f5c0499fd2151c0",
+              "tokens": 146,
+              "wall": 4.9158,
+              "stop": "stop",
+              "cache_n": 0,
+              "prefill": true
+            }
+          ],
+          "resolved": false,
+          "FAIL_TO_PASS": 0,
+          "PASS_TO_PASS": 63,
+          "observed": 1,
+          "patch_sha": "2084043bd70b78e35271f07c04d70aef530994d896d496f320d76528f8eda7ff",
+          "grade_seconds": 6.8449
+        },
+        {
+          "probe_seconds": 1.5715,
+          "profile": "reselect",
+          "opened": [
+            "src/_pytest/unittest.py",
+            "src/_pytest/debugging.py"
+          ],
+          "paths": [
+            "src/_pytest/unittest.py"
+          ],
+          "elapsed": 10.4001,
+          "snapshot_sha": "2e0e45dfd4af5188f55e6b26e8df0be279563f0c1c50f2d6d486bc90407754d0",
+          "calls": [
+            {
+              "request_sha": "587c6fe968bcc40019d0905d12dbd1f621d525a1d9e48b45d9cc7bbe1a7f8c6d",
+              "tokens": 86,
+              "wall": 3.7693,
+              "stop": "stop",
+              "cache_n": 0,
+              "prefill": false
+            },
+            {
+              "request_sha": "0f98ff7acd40a94a069e19f989e47c705058dea9aff9dc11766bca2e07d72fe3",
+              "tokens": 211,
+              "wall": 6.5169,
+              "stop": "stop",
+              "cache_n": 0,
+              "prefill": false
+            }
+          ],
+          "resolved": false,
+          "FAIL_TO_PASS": 0,
+          "PASS_TO_PASS": 63,
+          "observed": 1,
+          "patch_sha": "be40ec5e7dd200725d184df7a31aebdc2cf348b88971c22a1cc29aee23afb7d4",
+          "grade_seconds": 6.145
+        }
+      ],
+      "trace": [
+        "empty",
+        "fail"
+      ],
+      "patch_sha": null,
+      "seconds": 24.5083
+    },
+    {
+      "task": "pytest-dev__pytest-5787",
+      "image": "swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-5787@sha256:48c6ca4406eb36dae43e08dc2137b750239b8ad8f9ccdf2924e8fc2177fca241",
+      "probe_sha": "b593bef14301677fab336d39bcf72d22c139f98d36c0908ad7c2667d3002e140",
+      "attempts": [
+        {
+          "probe_seconds": 0,
+          "profile": "quick",
+          "opened": [
+            "src/_pytest/_code/source.py"
+          ],
+          "paths": [],
+          "elapsed": 4.8789,
+          "snapshot_sha": "2703533fc9841752409385052b2e285ff002687695b9de4d21315d958776af77",
+          "calls": [
+            {
+              "request_sha": "4ae30ed4225560957b02d030e35a31ddb5c1ad07c87c1b716231599294365fe1",
+              "tokens": 134,
+              "wall": 4.833,
+              "stop": "stop",
+              "cache_n": 0,
+              "prefill": true
+            }
+          ],
+          "resolved": false,
+          "patch_sha": null,
+          "grade_seconds": 0
+        },
+        {
+          "probe_seconds": 0,
+          "profile": "reselect",
+          "opened": [
+            "src/_pytest/reports.py",
+            "src/_pytest/_code/code.py"
+          ],
+          "paths": [],
+          "elapsed": 26.2147,
+          "snapshot_sha": "2703533fc9841752409385052b2e285ff002687695b9de4d21315d958776af77",
+          "calls": [
+            {
+              "request_sha": "b95dbadcf88fc2b349919e99b673ab6d8d880cf3f6c77e048ad73c1a380f73cf",
+              "tokens": 336,
+              "wall": 9.5628,
+              "stop": "stop",
+              "cache_n": 0,
+              "prefill": false
+            },
+            {
+              "request_sha": "c06aeec5a47226a33483e27a8b53a7099e880bc852e85deb347b96307895875c",
+              "tokens": 1024,
+              "wall": 16.5814,
+              "stop": "length",
+              "cache_n": 0,
+              "prefill": false
+            }
+          ],
+          "resolved": false,
+          "patch_sha": null,
+          "grade_seconds": 0
+        }
+      ],
+      "trace": [
+        "empty",
+        "empty"
+      ],
+      "patch_sha": null,
+      "seconds": 31.2197
+    },
+    {
+      "task": "sympy__sympy-15875",
+      "image": "swebench/sweb.eval.x86_64.sympy_1776_sympy-15875@sha256:e2812656720310590f43b2773a81f896dafe9e36efa151494a6663bb26ec49f0",
+      "probe_sha": "c11eacd74bfe0a7569fa2a69a819b2a1effec7e1dc5ad53f03280e275e4a2988",
+      "attempts": [
+        {
+          "probe_seconds": 0,
+          "profile": "quick",
+          "opened": [
+            "sympy/core/exprtools.py",
+            "sympy/geometry/point.py"
+          ],
+          "paths": [],
+          "elapsed": 5.0873,
+          "snapshot_sha": "c1e3c90e1c6d4c6642f73d2d19c359e8b17f0b798c0e2ed9f57b3bc3a3e0ce4e",
+          "calls": [
+            {
+              "request_sha": "ec892949c6561e4c7589cc26d1ecf99620d311574ddba734938919445534040e",
+              "tokens": 173,
+              "wall": 4.5768,
+              "stop": "stop",
+              "cache_n": 0,
+              "prefill": true
+            }
+          ],
+          "resolved": false,
+          "patch_sha": null,
+          "grade_seconds": 0
+        },
+        {
+          "probe_seconds": 0,
+          "profile": "reselect",
+          "opened": [
+            "sympy/core/mul.py",
+            "sympy/core/power.py",
+            "sympy/core/exprtools.py"
+          ],
+          "paths": [],
+          "elapsed": 48.1292,
+          "snapshot_sha": "c1e3c90e1c6d4c6642f73d2d19c359e8b17f0b798c0e2ed9f57b3bc3a3e0ce4e",
+          "calls": [
+            {
+              "request_sha": "edee8d12a973f7d586b6538f2fe81d78bd247689ae93c98f2ab166cddcb13cf2",
+              "tokens": 976,
+              "wall": 22.0696,
+              "stop": "stop",
+              "cache_n": 0,
+              "prefill": false
+            },
+            {
+              "request_sha": "a6c291c86c1adc3620a2e934fa08a11b21863046dcce0c8f3112d07d2bca4c5e",
+              "tokens": 1024,
+              "wall": 25.513,
+              "stop": "length",
+              "cache_n": 0,
+              "prefill": false
+            }
+          ],
+          "resolved": false,
+          "patch_sha": null,
+          "grade_seconds": 0
+        }
+      ],
+      "trace": [
+        "empty",
+        "empty"
+      ],
+      "patch_sha": null,
+      "seconds": 54.5454
+    }
+  ],
+  "grade_wall": 13.8718
+}

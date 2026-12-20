@@ -39,7 +39,7 @@ Longer reasoning did help on two other issues. On SymPy 15345 both shorter runs 
 
 The reverse happened on Sphinx 9230. Direct solved it in 8.57 s of agent time. After 73.23 s of reasoning the edit still failed the exact source check.
 
-**What if a test could ask for a second opinion?** Using the hidden verdicts to retry only the five direct misses with the existing reasoning runs would cover 9/12, or 8/11 strict. That combines 17 attempts, 354.33 s of agent work and 117.73 s of test work. It is an optimistic simulation with no measured wall time. A user needs independent checks to know which answers to retry. The [chat adapter](CHAT.md) exposes a manual reasoning retry on a shared engine. It does not receive hidden verdicts.
+**What if a test could ask for a second opinion?** Using the hidden verdicts to retry only the five direct misses with the existing reasoning runs would cover 9/12, or 8/11 strict. That combines 17 attempts, 354.33 s of agent work and 117.73 s of test work. It is an optimistic simulation with no measured wall time. A user needs independent checks to know which answers to retry. The [chat adapter](CHAT.md) exposes a manual reasoning retry on a shared engine. We subsequently ran a [live automatic retry experiment](LOOP.md) with separate developer checks. Neither mode receives hidden verdicts.
 
 | Ticket | Direct | Auto | Reasoning | Auto 512 |
 |---|---|---|---|---|

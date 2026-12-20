@@ -261,6 +261,7 @@ def solve(
     auto=False,
     minimum=2,
     reopen=False,
+    single_attempt=False,
 ):
     start = time.monotonic()
     files = ticket["files"]
@@ -284,13 +285,15 @@ def solve(
                 prompt, adaptive and i == 1 and calls[-1]["stop"] == "length"
             )
             try:
-                if (adaptive or auto) and calls[-1]["stop"] == "length":
+                if (adaptive or auto or single_attempt) and calls[-1][
+                    "stop"
+                ] == "length":
                     raise ValueError(
                         "Answer truncated. Use shorter blocks and be concise."
                     )
                 return parse(answer)
             except ValueError as exc:
-                if i:
+                if i or single_attempt:
                     raise RejectedAnswer(str(exc)) from exc
                 # Keep the existing retry bound. Prefer reasoning from here on.
                 prefill = False
