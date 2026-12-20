@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="450" viewBox="0 0 1120 450" role="img" aria-labelledby="title desc">
+<title id="title">Agent time on ten Django and pytest issues</title>
+<desc id="desc">Three configurations solved the same eight issues. Selecting locations directly on six tickets reduced the request count from twenty to fourteen.</desc>
+<rect width="1120" height="450" rx="20" fill="#F3F7FE"/>
+<g font-family="Arial,Helvetica,sans-serif">
+<text x="36" y="54" font-size="37" font-weight="700" text-anchor="start" fill="#10284B">Time to propose ten fixes</text>
+<text x="38" y="92" font-size="22" font-weight="400" text-anchor="start" fill="#425E83">DGX Spark GB10    /    One run per setting    /    8 of 10 issues fixed in each run</text>
+<rect x="30" y="119" width="1060" height="256" rx="14" fill="white"/>
+<text x="50" y="158" font-size="21" font-weight="700" text-anchor="start" fill="#10284B">Agent</text>
+<rect x="284" y="142" width="16" height="16" rx="3" fill="#3F62BC"/>
+<text x="308" y="158" font-size="20" font-weight="600" text-anchor="start" fill="#3F62BC">Find locations</text>
+<rect x="505" y="142" width="16" height="16" rx="3" fill="#0A7869"/>
+<text x="529" y="158" font-size="20" font-weight="600" text-anchor="start" fill="#0A7869">Produce edits</text>
+<text x="930" y="158" font-size="21" font-weight="700" text-anchor="end" fill="#10284B">Total</text>
+<text x="1062" y="158" font-size="21" font-weight="700" text-anchor="end" fill="#10284B">Calls</text>
+<text x="50" y="212" font-size="22" font-weight="600" text-anchor="start" fill="#10284B">Standard DFlash</text>
+<rect x="284" y="191" width="519.50" height="30" rx="4" fill="#0A7869"/>
+<rect x="284" y="191" width="182.04" height="30" rx="4" fill="#3F62BC"/>
+<text x="930" y="212" font-size="23" font-weight="700" text-anchor="end" fill="#10284B">230.89 s</text>
+<text x="1062" y="212" font-size="22" font-weight="400" text-anchor="end" fill="#10284B">20</text>
+<text x="50" y="275" font-size="22" font-weight="600" text-anchor="start" fill="#10284B">code6</text>
+<rect x="284" y="254" width="383.45" height="30" rx="4" fill="#0A7869"/>
+<rect x="284" y="254" width="143.39" height="30" rx="4" fill="#3F62BC"/>
+<text x="930" y="275" font-size="23" font-weight="700" text-anchor="end" fill="#10284B">170.42 s</text>
+<text x="1062" y="275" font-size="22" font-weight="400" text-anchor="end" fill="#10284B">20</text>
+<text x="50" y="338" font-size="22" font-weight="600" text-anchor="start" fill="#10284B">code6 + shortcut</text>
+<rect x="284" y="317" width="307.84" height="30" rx="4" fill="#0A7869"/>
+<rect x="284" y="317" width="52.74" height="30" rx="4" fill="#3F62BC"/>
+<text x="930" y="338" font-size="23" font-weight="700" text-anchor="end" fill="#10284B">136.82 s</text>
+<text x="1062" y="338" font-size="22" font-weight="400" text-anchor="end" fill="#10284B">14</text>
+<text x="36" y="417" font-size="20" font-weight="400" text-anchor="start" fill="#425E83">Location time covers model calls only. Edit time includes local search and assembly. Tests are excluded.</text>
+</g></svg>

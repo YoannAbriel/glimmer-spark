@@ -6,7 +6,7 @@ On December 20, 2026, we compared **standard DFlash** (`reference`) and **Glimme
 
 ![Time and checks for the prompt and maintenance runs](../docs/evaluation.svg)
 
-For issues outside this repository, see the [six SWE-bench Verified edits](verified/). Both profiles fixed the same five issues in two passes each, with the target file supplied.
+The [ten-issue agent experiment](explore/) tests whether the model can find the files and fix real Django and pytest issues. The [earlier six-issue pilot](verified/) supplied the target file and repeated each profile twice.
 
 ## 24 prompts
 

@@ -2,15 +2,24 @@
 
 **Glimmer Spark helps your local AI write code faster.** Run it on an NVIDIA DGX Spark and connect your editor and coding agents to the same server. When you edit a file, it can reuse unchanged code instead of generating it all over again.
 
-[Get started](QUICKSTART.md) · [Try the offline demo](#try-it-without-a-gpu) · [24 prompts and 6 agent tasks](evaluation/) · [How it works](docs/)
+[Get started](QUICKSTART.md) · [Try the offline demo](#try-it-without-a-gpu) · [10 real issues](evaluation/explore/) · [Other benchmarks](evaluation/) · [How it works](docs/)
 
 ## How much time does it save?
+
+On [ten real Django and pytest issues](evaluation/explore/), our local agent found the code and proposed patches in **136.82 s with the shortcut** versus **230.89 s with standard DFlash**. Both solved the same eight issues. Three successful patches each changed two files. Times exclude tests. This was one run per configuration on a selected sample.
+
+![Time for ten edits, from 20 model calls to 14](docs/agent.svg)
+
+<details>
+<summary>Earlier prompt, maintenance and known-file experiments</summary>
 
 ![Standard DFlash vs code6 on a GB10. The 24 prompts took 201.03 s vs 141.39 s, with 21 of 23 automated tasks correct for both. Six agent tasks took 114.65 s vs 55.24 s, with five vs six solved.](docs/evaluation.svg)
 
 In the [24-prompt benchmark](evaluation/), both profiles failed the same two SQL tasks. For the [six maintenance tickets](evaluation/#six-repository-changes), the agent chose a file, edited it and ran regression tests. One retry accounts for most of the timing difference. These are single runs on this repository.
 
 On [six Django and pytest issues from SWE-bench Verified](evaluation/verified/), both profiles fixed the same **5 of 6** twice. With the source file supplied, average request time for all six fell from **83.13 s to 65.99 s**. One shorter response accounted for 72% of the gain. These times exclude testing.
+
+</details>
 
 ### Same Python code. 20 seconds sooner.
 
@@ -101,6 +110,21 @@ curl -q --noproxy '*' -i http://127.0.0.1:18042/v1/chat/completions \
 - `POST /v1/chat/completions` accepts one text completion per request and supports streaming with `stream: true`. The router forwards tool and format options to the engine. Model support varies. The server never executes tools.
 - When all slots are busy, the router returns HTTP 429 with `Retry-After: 1`. The client must retry. Each JSON body is limited to 4 MiB and each engine call to 15 minutes.
 - Use the service on a trusted machine only. It has no authentication. Keep ports 18042–18044 on loopback and private. Engine logs may contain private text. Stop the server with Ctrl+C.
+
+## Propose a Python fix
+
+Give the experimental agent a local Git repository and an issue description. It searches Python sources, reads relevant sections and writes one patch for review. It can change multiple files. It never applies the patch or runs project code.
+
+Run from Glimmer Spark with the Q4 target and INT4 draft installed. This starts its own code6 server, so the lab and port 18042 must be free.
+
+```bash
+python3 -m evaluation.explore.propose /path/to/project --fast \
+  --issue "Preserve the original insertion order when updating a queue item." \
+  --out proposal.patch
+git -C /path/to/project apply --check "$PWD/proposal.patch"
+```
+
+The agent reads committed UTF-8 Python files from `HEAD` into memory. It ignores symlinks, uncommitted work and paths with spaces. Use a trusted repository and review every change. A clean apply check only verifies that the patch fits. Use `--issue -` to read a description from stdin. Omit `--fast` to have the model choose locations on every issue. Each step gets one retry for invalid output. Only a truncated answer raises the retry budget from 2,048 to 4,096 tokens. [How we tested it](evaluation/explore/)
 
 ## Try it without a GPU
 

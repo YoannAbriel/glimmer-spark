@@ -63,3 +63,37 @@ class Quality(unittest.TestCase):
                 self.assertEqual(row["draft"], 0)
             if row["profile"] == "code":
                 self.assertGreater(row["steps"], 0)
+
+    def test_source_stays_out_of_argv_and_is_sent_only_once(self):
+        import subprocess
+        from unittest.mock import Mock, patch
+
+        response = {
+            "choices": [{"message": {"content": "ok"}, "finish_reason": "stop"}],
+            "timings": {"prompt_ms": 1, "predicted_per_second": 10},
+            "usage": {"completion_tokens": 1, "prompt_tokens": 3},
+        }
+        body = {"source": "private-source-" * 11000}
+        payload = json.dumps(body, sort_keys=True).encode()
+        server = Mock()
+        server.poll.return_value = None
+        log = Mock()
+        log.stat.return_value.st_size = 0
+        log.read_bytes.return_value = b""
+        with patch("quality.subprocess.Popen") as popen, patch("quality.bench.guard"):
+            client = popen.return_value.__enter__.return_value
+            client.communicate.side_effect = [
+                subprocess.TimeoutExpired("curl", 1),
+                (json.dumps(response).encode(), None),
+            ]
+            client.returncode = 0
+            result = quality.generate(server, log, "demo", body)
+            self.assertTrue(
+                all("private-source" not in arg for arg in popen.call_args.args[0])
+            )
+            self.assertIn("@-", popen.call_args.args[0])
+            self.assertEqual(popen.call_args.kwargs["stdin"], subprocess.PIPE)
+            first, second = client.communicate.call_args_list
+            self.assertEqual(first.kwargs["input"], payload)
+            self.assertIsNone(second.kwargs.get("input"))
+            self.assertEqual(result["request_sha"], hashlib.sha256(payload).hexdigest())

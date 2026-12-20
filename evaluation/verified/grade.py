@@ -10,11 +10,11 @@ from .pilot import CASES, ROOT
 from .prepare import IMAGES, container, dataset
 
 
-def evaluate(spec, image, diff, label):
+def evaluate(spec, image, diff, label, *, images=IMAGES):
     from swebench.harness.grading import get_eval_report, get_logs_eval
 
     task = spec.instance_id
-    if image != IMAGES[task]:
+    if image != images[task]:
         raise ValueError("Unexpected test image")
     name = "glimmer-eval-" + uuid.uuid4().hex
     log = ROOT / f"{task}-{label}.log"
@@ -66,14 +66,14 @@ def evaluate(spec, image, diff, label):
     }
 
 
-def controls(ticket):
+def controls(ticket, *, images=IMAGES):
     from swebench.harness.test_spec.test_spec import make_test_spec
 
     spec = make_test_spec(ticket, namespace="swebench")
     task = spec.instance_id
-    image = json.loads((ROOT / "inputs.json").read_text())[task]["image"]
-    base = evaluate(spec, image, "", "base")
-    gold = evaluate(spec, image, ticket["patch"], "gold")
+    image = images[task]
+    base = evaluate(spec, image, "", "base", images=images)
+    gold = evaluate(spec, image, ticket["patch"], "gold", images=images)
     if (
         base["FAIL_TO_PASS"]
         or base["PASS_TO_PASS"] != len(spec.PASS_TO_PASS)

@@ -9,14 +9,14 @@ from pathlib import Path
 from .pilot import CASES, DATA_SHA, ROOT, request
 
 
-def dataset(columns=None):
+def dataset(columns=None, cases=CASES):
     import pyarrow.parquet as pq
 
     data = ROOT / "verified.parquet"
     if hashlib.sha256(data.read_bytes()).hexdigest() != DATA_SHA:
         raise ValueError("Unexpected Verified dataset")
     rows = pq.read_table(data, columns=columns).to_pylist()
-    return {row["instance_id"]: row for row in rows if row["instance_id"] in CASES}
+    return {row["instance_id"]: row for row in rows if row["instance_id"] in cases}
 
 
 def container(image):

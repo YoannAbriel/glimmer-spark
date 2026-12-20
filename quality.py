@@ -107,17 +107,21 @@ def generate(proc, log, name, body=None):
             "-H",
             "Content-Type: application/json",
             "--data-binary",
-            payload.decode(),
+            "@-",
             bench.URL + "/v1/chat/completions",
         ],
+        stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
     ) as call:
+        pending = payload
         try:
             while True:
                 try:
-                    raw, _ = call.communicate(timeout=1)
+                    raw, _ = call.communicate(input=pending, timeout=1)
                     break
                 except subprocess.TimeoutExpired:
+                    # communicate() retains pending bytes across timeouts.
+                    pending = None
                     bench.guard()
                     if proc.poll() is not None:
                         raise RuntimeError("server exited")
