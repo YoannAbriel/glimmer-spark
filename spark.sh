@@ -20,7 +20,7 @@ unit="glimmer-lab-$$-$RANDOM"
 ssh "${ssh_opts[@]}" "$target" 'test -f "$HOME/glimmer-runtime/spark-lab/serve.py"'
 ssh -S "$mux" -O forward -L "$forward" "$target"
 # Called through the EXIT trap. Profile is allowlisted above, the unit uses the PID.
-# shellcheck disable=SC2329
+# shellcheck disable=SC2317,SC2329
 cleanup(){
     ssh "${ssh_opts[@]}" "$target" "systemctl --user stop $unit.service" >/dev/null 2>&1 || :
     ssh -S "$mux" -O cancel -L "$forward" "$target" >/dev/null 2>&1 || :
