@@ -1,12 +1,49 @@
-# ![Glimmer Spark](docs/glimmer.svg)
+# ![Glimmer Spark · Faster local code generation on NVIDIA DGX Spark](docs/glimmer.svg)
 
-**One local server for your editor and coding agents on NVIDIA DGX Spark.** Glimmer Spark runs a GGUF text model behind a single Chat Completions endpoint. On GB10, Glimmer with DFlash-2 can verify several tokens in one pass. Other compatible llama.cpp models can reuse passages from the prompt.
+**Glimmer Spark helps your local AI write code faster.** Run it on an NVIDIA DGX Spark and connect your editor and coding agents to the same server. When you edit a file, it can reuse unchanged code instead of generating it all over again.
 
-[Quick start](QUICKSTART.md) · [Installation](#install-on-the-spark) · [Illustrated guide](docs/) · [Four-page PDF](docs/guide.pdf) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
+[Get started](QUICKSTART.md) · [Try the offline demo](#try-it-without-a-gpu) · [See all six benchmarks](QUALITY.md) · [How it works](docs/)
 
-![With four slots available, code6 takes the first request and batch takes the next three. A fifth request gets HTTP 429 if all slots are still in use.](docs/route.svg)
+## Same Python code. 20 seconds sooner.
 
-**Try it without a GPU.** Download [the offline simulator](docs/explorer.html) and open it in your browser. Under **Throughput**, compare how long it takes to generate 1,000 tokens alone and in a group. Under **Routing**, add two requests to the initial example, then click a number to free a slot.
+We asked Glimmer to write a function that finds gaps in a calendar. The model alone took **23.78 s**. Standard DFlash took **4.64 s**. Glimmer Spark’s `code` profile took **3.51 s**. All three returned the exact same Python function and passed all 501 checks.
+
+<details>
+<summary>See the exact code and second run</summary>
+
+```python
+def free_slots(busy, start, end, duration):
+    if duration <= 0:
+        raise ValueError("duration must be positive")
+    if end <= start:
+        return []
+    intervals = []
+    for pair in busy:
+        a, b = pair
+        if b <= a:
+            continue
+        if b <= start or a >= end:
+            continue
+        intervals.append((a if a > start else start, b if b < end else end))
+    intervals.sort()
+    result = []
+    cur = start
+    for a, b in intervals:
+        if a > cur:
+            if a - cur >= duration:
+                result.append((cur, a))
+        if b > cur:
+            cur = b
+    if cur < end and end - cur >= duration:
+        result.append((cur, end))
+    return result
+```
+
+On the second run, the model alone took 23.70 s, standard DFlash took 4.69 s and the `code` profile took 3.48 s. All three returned the same code again. [Recorded responses](results/quality.jsonl) · [Checks](results/scores.jsonl)
+
+</details>
+
+Across [all six tasks](QUALITY.md) on a warmed-up GB10 at temperature zero, `code` cut total response time by **24% compared with standard DFlash** and 79.3% compared with the model alone. Two of six answers matched exactly across all three profiles.
 
 ## Install on the Spark
 
@@ -57,7 +94,17 @@ curl -q --noproxy '*' -i http://127.0.0.1:18042/v1/chat/completions \
 - When all slots are busy, the router returns HTTP 429 with `Retry-After: 1`. The client must retry. Each JSON body is limited to 4 MiB and each engine call to 15 minutes.
 - Use the service on a trusted machine only. It has no authentication. Keep ports 18042–18044 on loopback and private. Engine logs may contain private text. Stop the server with Ctrl+C.
 
+## Try it without a GPU
+
+Download the [offline simulator](docs/explorer.html) and open it in your browser. Under **Throughput**, compare the time to generate 1,000 tokens alone and in a group. Under **Routing**, add two requests, then click a number to free a slot. The simulator illustrates the routing rules and runs without a model.
+
+[Illustrated guide](docs/) · [Four-page PDF](docs/guide.pdf)
+
 ## How routing works
+
+Your editor and agents use one Chat Completions endpoint. With Glimmer and DFlash-2 on GB10, the target model can check multiple candidate tokens in a single pass. Other compatible llama.cpp models can reuse passages from the prompt.
+
+![With four slots available, code6 takes the first request and batch takes the next three. A fifth request gets HTTP 429 if all slots are still in use.](docs/route.svg)
 
 | Request | Preferred engine |
 |---|---|

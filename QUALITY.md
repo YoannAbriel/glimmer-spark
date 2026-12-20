@@ -27,6 +27,12 @@ Aggregate decoding throughput is the total number of tokens divided by the total
 
 Two of the six answers matched character for character across all three profiles, namely the free slots and JSON responses. Each profile reproduced its free slots answer exactly on the repeat. We excluded the repeat from both timings and check totals.
 
+## One function, three ways to run it
+
+![For free_slots, the model alone took 23.78 s, standard DFlash 4.64 s and the code profile 3.51 s. All passed 501 checks.](docs/free-slots.svg)
+
+The model wrote a Python function to find gaps in a calendar. All three profiles returned identical code on both runs. This chart shows the first run, the one included in the totals above. Most of the time saved on this task came from standard DFlash. The `code` profile saved another 1.13 seconds.
+
 ## Reviewing the answers
 
 **Render queue.** The model alone assigns the arrival number to a variable named `serial`. The code profile reads `self._jobs[key][1]` directly. Both preserve the original arrival order on updates and break priority ties correctly. The first approach is slightly more explicit. I prefer standard DFlash here. It selects the arrival number first and writes to the dictionary just once, avoiding duplication.

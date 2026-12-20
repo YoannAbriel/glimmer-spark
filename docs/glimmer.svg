@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
 <title id="title">Glimmer Spark</title>
-<desc id="desc">NVIDIA GB10 · GGUF · llama.cpp · DFlash-2</desc>
+<desc id="desc">Faster local code generation on NVIDIA DGX Spark</desc>
 <defs>
 <linearGradient id="o" x2="1" y2=".35">
 <stop stop-color="#0B2458"/>
@@ -193,10 +193,6 @@
 <path d="M0 -20 C2 -6 6 -2 20 0 C6 2 2 6 0 20 C-2 6 -6 2 -20 0 C-6 -2 -2 -6 0 -20Z" fill="#69F2D2"/></g>
 <g transform="translate(104 54) scale(0.45)" >
 <path d="M0 -20 C2 -6 6 -2 20 0 C6 2 2 6 0 20 C-2 6 -6 2 -20 0 C-6 -2 -2 -6 0 -20Z" fill="#FFBB60"/></g>
-<text x="132" y="84" fill="#C2D8FF" font-size="24" font-weight="600" text-anchor="start" font-family="ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace" letter-spacing="1">NVIDIA  GB10</text>
+<text x="132" y="84" fill="#C2D8FF" font-size="23" font-weight="600" text-anchor="start" font-family="ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace" letter-spacing="1">NVIDIA DGX SPARK</text>
 <text x="50" y="190" fill="white" font-size="86" font-weight="700" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="-4.2">Glimmer Spark</text>
-<text x="56" y="255" fill="#E2ECFF" font-size="27" font-weight="600" text-anchor="start" font-family="ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace" letter-spacing="0">GGUF</text>
-<circle cx="152" cy="246" r="3.8" fill="#69F2D2"/>
-<text x="175" y="255" fill="#E2ECFF" font-size="27" font-weight="600" text-anchor="start" font-family="ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace" letter-spacing="0">llama.cpp</text>
-<circle cx="346" cy="246" r="3.8" fill="#69F2D2"/>
-<text x="369" y="255" fill="#E2ECFF" font-size="27" font-weight="600" text-anchor="start" font-family="ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace" letter-spacing="0">DFlash-2</text></g></svg>
+<text x="55" y="254" fill="#69F2D2" font-size="35" font-weight="600" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="-0.8">Faster local code generation</text></g></svg>

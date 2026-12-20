@@ -1,6 +1,6 @@
 # ![Glimmer Spark](docs/glimmer.svg)
 
-Run a text GGUF on an NVIDIA DGX Spark and share a local Chat Completions endpoint between an editor and coding agents. The tested platform is Linux ARM64, GB10 and CUDA 13. Other NVIDIA GPUs are experimental.
+Run a coding model on your NVIDIA DGX Spark and connect your editor and agents to the same local server. Bring your own GGUF text model. The tested platform is Linux ARM64, GB10 and CUDA 13. Other NVIDIA GPUs are experimental.
 
 [Full guide](README.md) · [Test results](VALIDATION.md) · [License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 

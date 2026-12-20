@@ -34,6 +34,32 @@ class Diagrams(unittest.TestCase):
                         if key.split("}")[-1] == "href":
                             self.assertTrue(ref.startswith("#"))
 
+    def test_readme_example(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        chart = ET.parse(DOCS / "free-slots.svg")
+        labels = [t.text for t in chart.iterfind(".//{*}text")]
+        timings = {}
+        for filename in ("quality", "scores"):
+            data = (ROOT / "results" / f"{filename}.jsonl").read_text(encoding="utf-8")
+            rows = [
+                r for r in map(json.loads, data.splitlines()) if r["task"] == "slots"
+            ]
+            for profile in ("classic", "reference", "code"):
+                runs = [r for r in rows if r["profile"] == profile]
+                self.assertEqual(len(runs), 2)
+                if filename == "scores":
+                    self.assertEqual([r["passed"] for r in runs], [501, 501])
+                else:
+                    timings[profile] = runs[0]["wall"]
+                    self.assertIn(decimal(runs[0]["wall"]) + " s", labels)
+                    for run in runs:
+                        self.assertIn(decimal(run["wall"]) + " s", readme)
+            if filename == "quality":
+                self.assertEqual(len({r["request_sha"] for r in rows}), 1)
+                snippet = readme.split("```python\n", 1)[1].split("\n```", 1)[0]
+                self.assertEqual({r["text"] for r in rows}, {snippet})
+        self.assertEqual(round(timings["classic"] - timings["code"]), 20)
+
     def test_measured_labels(self):
         cases = [
             ("baseline.svg", "", "profile", ["classic", "reference", "code"]),
