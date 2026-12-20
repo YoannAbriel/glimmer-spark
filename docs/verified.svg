@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="650" viewBox="0 0 1160 650" role="img" aria-labelledby="title desc">
+<title id="title">Six SWE-bench Verified issues with a known source file</title>
+<desc id="desc">Average request time over two runs on one NVIDIA GB10. Both profiles fixed five of six issues. Most time saved came from the Django memoryview fix.</desc>
+<rect width="1160" height="650" rx="18" fill="#F3F7FE"/>
+<g font-family="Arial,Helvetica,sans-serif" fill="#10284B">
+<text x="38" y="57" font-size="38" font-weight="700" text-anchor="start" fill="#10284B">Where did the time go?</text>
+<text x="40" y="97" font-size="23" font-weight="400" text-anchor="start" fill="#476083">Six issues with the file supplied   /   Mean of two runs per profile   /   DGX Spark GB10</text>
+<rect x="32" y="124" width="1096" height="442" rx="14" fill="white"/>
+<text x="56" y="163" font-size="22" font-weight="700" text-anchor="start" fill="#10284B">Issue</text>
+<text x="328" y="163" font-size="22" font-weight="700" text-anchor="start" fill="#10284B">Request time</text>
+<text x="904" y="163" font-size="22" font-weight="700" text-anchor="end" fill="#375FB6">DFlash</text>
+<text x="1007" y="163" font-size="22" font-weight="700" text-anchor="end" fill="#087564">code6</text>
+<text x="1105" y="163" font-size="22" font-weight="700" text-anchor="end" fill="#10284B">Both</text>
+<text x="56" y="215" font-size="21" font-weight="400" text-anchor="start" fill="#10284B">Django · durations</text>
+<rect x="328" y="194" width="104.01" height="11" rx="4" fill="#375FB6"/>
+<text x="904" y="215" font-size="20" font-weight="700" text-anchor="end" fill="#375FB6">6.50 s</text>
+<rect x="328" y="210" width="101.07" height="11" rx="4" fill="#087564"/>
+<text x="1007" y="215" font-size="20" font-weight="700" text-anchor="end" fill="#087564">6.32 s</text>
+<text x="1105" y="215" font-size="20" font-weight="600" text-anchor="end" fill="#A24321">Fail</text>
+<text x="56" y="276" font-size="21" font-weight="400" text-anchor="start" fill="#10284B">Django · autoescape</text>
+<rect x="328" y="255" width="74.99" height="11" rx="4" fill="#375FB6"/>
+<text x="904" y="276" font-size="20" font-weight="700" text-anchor="end" fill="#375FB6">4.69 s</text>
+<rect x="328" y="271" width="52.10" height="11" rx="4" fill="#087564"/>
+<text x="1007" y="276" font-size="20" font-weight="700" text-anchor="end" fill="#087564">3.26 s</text>
+<text x="1105" y="276" font-size="20" font-weight="600" text-anchor="end" fill="#466181">Pass</text>
+<rect x="41" y="301" width="1078" height="58" rx="8" fill="#E2F6F0"/>
+<text x="56" y="337" font-size="21" font-weight="700" text-anchor="start" fill="#10284B">Django · memoryview</text>
+<rect x="328" y="316" width="323.73" height="11" rx="4" fill="#375FB6"/>
+<text x="904" y="337" font-size="20" font-weight="700" text-anchor="end" fill="#375FB6">20.23 s</text>
+<rect x="328" y="332" width="125.37" height="11" rx="4" fill="#087564"/>
+<text x="1007" y="337" font-size="20" font-weight="700" text-anchor="end" fill="#087564">7.84 s</text>
+<text x="1105" y="337" font-size="20" font-weight="600" text-anchor="end" fill="#466181">Pass</text>
+<text x="56" y="398" font-size="21" font-weight="400" text-anchor="start" fill="#10284B">pytest · binary mode</text>
+<rect x="328" y="377" width="186.48" height="11" rx="4" fill="#375FB6"/>
+<text x="904" y="398" font-size="20" font-weight="700" text-anchor="end" fill="#375FB6">11.66 s</text>
+<rect x="328" y="393" width="162.89" height="11" rx="4" fill="#087564"/>
+<text x="1007" y="398" font-size="20" font-weight="700" text-anchor="end" fill="#087564">10.18 s</text>
+<text x="1105" y="398" font-size="20" font-weight="600" text-anchor="end" fill="#466181">Pass</text>
+<text x="56" y="459" font-size="21" font-weight="400" text-anchor="start" fill="#10284B">pytest · test names</text>
+<rect x="328" y="438" width="439.81" height="11" rx="4" fill="#375FB6"/>
+<text x="904" y="459" font-size="20" font-weight="700" text-anchor="end" fill="#375FB6">27.49 s</text>
+<rect x="328" y="454" width="447.96" height="11" rx="4" fill="#087564"/>
+<text x="1007" y="459" font-size="20" font-weight="700" text-anchor="end" fill="#087564">28.00 s</text>
+<text x="1105" y="459" font-size="20" font-weight="600" text-anchor="end" fill="#466181">Pass</text>
+<text x="56" y="520" font-size="21" font-weight="400" text-anchor="start" fill="#10284B">pytest · newlines</text>
+<rect x="328" y="499" width="201.12" height="11" rx="4" fill="#375FB6"/>
+<text x="904" y="520" font-size="20" font-weight="700" text-anchor="end" fill="#375FB6">12.57 s</text>
+<rect x="328" y="515" width="166.38" height="11" rx="4" fill="#087564"/>
+<text x="1007" y="520" font-size="20" font-weight="700" text-anchor="end" fill="#087564">10.40 s</text>
+<text x="1105" y="520" font-size="20" font-weight="600" text-anchor="end" fill="#466181">Pass</text>
+<text x="40" y="615" font-size="22" font-weight="400" text-anchor="start" fill="#476083">Times include reading the prompt and generating the edit. Tests are excluded.</text>
+</g></svg>

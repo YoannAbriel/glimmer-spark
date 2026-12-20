@@ -10,6 +10,8 @@
 
 In the [24-prompt benchmark](evaluation/), both profiles failed the same two SQL tasks. For the [six maintenance tickets](evaluation/#six-repository-changes), the agent chose a file, edited it and ran regression tests. One retry accounts for most of the timing difference. These are single runs on this repository.
 
+On [six Django and pytest issues from SWE-bench Verified](evaluation/verified/), both profiles fixed the same **5 of 6** twice. With the source file supplied, average request time for all six fell from **83.13 s to 65.99 s**. One shorter response accounted for 72% of the gain. These times exclude testing.
+
 ### Same Python code. 20 seconds sooner.
 
 In an [earlier comparison](QUALITY.md), we asked Glimmer to write a function that finds gaps in a calendar. The model alone took **23.78 s**. Standard DFlash took **4.64 s**. Glimmer Spark’s `code` profile took **3.51 s**. All three returned the exact same Python function and passed all 501 checks.

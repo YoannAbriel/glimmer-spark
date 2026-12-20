@@ -6,6 +6,8 @@ On December 20, 2026, we compared **standard DFlash** (`reference`) and **Glimme
 
 ![Time and checks for the prompt and maintenance runs](../docs/evaluation.svg)
 
+For issues outside this repository, see the [six SWE-bench Verified edits](verified/). Both profiles fixed the same five issues in two passes each, with the target file supplied.
+
 ## 24 prompts
 
 | Group | Tasks | Standard DFlash | code6 | Passed, each |
@@ -43,7 +45,7 @@ The [original six prompts](../quality.py) are unchanged. The [18 additional prom
 
 The two runs used 14 and 13 model calls, generating 5,457 and 3,457 tokens respectively. The agent comparison measures the entire workflow including different solutions, failed attempts and test feedback. It does not isolate kernel performance.
 
-The [agent](agent.py) works on [a frozen version of this repository](https://github.com/YoannAbriel/glimmer-spark/tree/eb93ab7db21ca8c80bc8609a848bacb11861d027). These are six project-specific maintenance requests we wrote for existing files. They exercise independent changes to single files. We have yet to test third-party GitHub issues. The agent has no shell or arbitrary filesystem access.
+The [agent](agent.py) works on [a frozen version of this repository](https://github.com/YoannAbriel/glimmer-spark/tree/eb93ab7db21ca8c80bc8609a848bacb11861d027). These are six project-specific maintenance requests we wrote for existing files. They exercise independent changes to single files. The agent has no shell or arbitrary filesystem access.
 
 1. Start with the same unmodified snapshot for each issue. Verify the original regression suite succeeds and each new acceptance test fails on the original.
 2. Show the agent the issue and five candidate filenames. It selects one file to read, then supplies one exact search-and-replace block. A unique full-line match is required.
@@ -54,7 +56,7 @@ The [agent](agent.py) works on [a frozen version of this repository](https://git
 
 ## Limits
 
-One warmed run per profile, no confidence intervals. The prompt run used standard DFlash first. The agent run used code6 first. Some CPU-only scoring overlapped the start of the agent run. Other services stayed enabled and available memory varied. These timings describe this machine during these runs. They do not establish a general speedup, model equivalence, throughput with concurrent agents or success on large multi-file changes. The agent can converge on a different solution or spend time retrying. Run the tests on your own workload before choosing a profile.
+The 24 prompts and six in-house tickets each had one warmed run per profile, with no confidence intervals. The prompt run used standard DFlash first. The agent run used code6 first. Some CPU-only scoring overlapped the start of the agent run. Other services stayed enabled and available memory varied. These timings describe this machine during these runs. They do not establish a general speedup, model equivalence, throughput with concurrent agents or success on large multi-file changes. The agent can converge on a different solution or spend time retrying. Run the tests on your own workload before choosing a profile.
 
 ## Reproduce on a Spark
 
