@@ -18,7 +18,7 @@ from .repair import repair
 
 COMPACT = ("compact", "compact-direct")
 RETRIES = ("retry", "extended", *COMPACT)
-AUTO = {"auto": 2, "auto4": 4, "reopen": 4}
+AUTO = {"auto": 2, "auto4": 4, "reopen": 4, "cap512": 4}
 MODES = (*suite.PROFILES, *AUTO, "fast", "direct", "direct-repeat", "guided", *RETRIES)
 
 
@@ -58,23 +58,27 @@ def trial_input(task, label):
 def trial(ticket, label, ask):
     if label in COMPACT:
         return repair(ticket, ask)
+
+    def capped(body, *, prefill):
+        return ask(dict(body, max_tokens=512), prefill=prefill)
+
     return solve(
         ticket,
-        ask,
+        capped if label == "cap512" else ask,
         fast=label in ("fast", "direct", "direct-repeat", "guided"),
         adaptive=label == "extended",
         auto=label in AUTO,
         minimum=AUTO.get(label, 2),
-        reopen=label == "reopen",
+        reopen=label in ("reopen", "cap512"),
     )
 
 
-def main(label, sphinx=False, routing=False):
+def main(label, sphinx=False, routing=False, holdout=False):
     retry = label in RETRIES
     profile = "code6" if retry or label in (*AUTO, "fast", "guided") else label
     if label in ("compact-direct", "direct-repeat"):
         profile = "direct"
-    tasks = images(sphinx, routing=routing)
+    tasks = images(sphinx, routing=routing, holdout=holdout)
     with suite.session(profile, "explore") as (proc, log):
         for task in tasks:
             if task in EXCLUDED:
@@ -118,6 +122,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("profile", choices=MODES)
     parser.add_argument("--sphinx", action="store_true")
+    parser.add_argument("--holdout", action="store_true")
     parser.add_argument("--routing", action="store_true")
     args = parser.parse_args()
-    main(args.profile, args.sphinx, args.routing)
+    main(args.profile, args.sphinx, args.routing, args.holdout)

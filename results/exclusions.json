@@ -1,0 +1,186 @@
+{
+  "django__django-10097": {
+    "auto": {
+      "patch_sha": "e71522dd5534ef6d02a6fdc777bad4b2e553f62520094fea1bbb0c44b7129baa",
+      "FAIL_TO_PASS": {
+        "base": 7,
+        "gold": 7,
+        "candidate": 7,
+        "common": [
+          "test_PasswordChangeDoneView (auth_tests.test_templates.AuthTemplateTests)",
+          "test_PasswordResetChangeView (auth_tests.test_templates.AuthTemplateTests)",
+          "test_PasswordResetCompleteView (auth_tests.test_templates.AuthTemplateTests)",
+          "test_PasswordResetConfirmView_invalid_token (auth_tests.test_templates.AuthTemplateTests)",
+          "test_PasswordResetConfirmView_valid_token (auth_tests.test_templates.AuthTemplateTests)",
+          "test_PasswordResetDoneView (auth_tests.test_templates.AuthTemplateTests)",
+          "test_PasswordResetView (auth_tests.test_templates.AuthTemplateTests)"
+        ],
+        "extra": [],
+        "missing": []
+      },
+      "PASS_TO_PASS": {
+        "base": 5,
+        "gold": 5,
+        "candidate": 5,
+        "common": [
+          "test_add (generic_inline_admin.tests.GenericInlineAdminWithUniqueTogetherTest)",
+          "test_basic_add_GET (generic_inline_admin.tests.GenericAdminViewTest)",
+          "test_basic_edit_GET (generic_inline_admin.tests.GenericAdminViewTest)",
+          "test_delete (generic_inline_admin.tests.GenericInlineAdminWithUniqueTogetherTest)",
+          "test_no_param (generic_inline_admin.tests.GenericInlineAdminParametersTest)"
+        ],
+        "extra": [],
+        "missing": []
+      }
+    }
+  },
+  "sphinx-doc__sphinx-8269": {
+    "auto": {
+      "patch_sha": "a3b41cc205bae88b1aec8c3d012b890604e207a7ee779a729c3f13563f436c4b",
+      "FAIL_TO_PASS": {
+        "base": 1,
+        "gold": 0,
+        "candidate": 0,
+        "common": [],
+        "extra": [],
+        "missing": []
+      },
+      "PASS_TO_PASS": {
+        "base": 3,
+        "gold": 3,
+        "candidate": 3,
+        "common": [
+          "tests/test_build_linkcheck.py::test_anchors_ignored",
+          "tests/test_build_linkcheck.py::test_defaults",
+          "tests/test_build_linkcheck.py::test_defaults_json"
+        ],
+        "extra": [],
+        "missing": []
+      }
+    },
+    "direct": {
+      "patch_sha": "a3b41cc205bae88b1aec8c3d012b890604e207a7ee779a729c3f13563f436c4b",
+      "FAIL_TO_PASS": {
+        "base": 1,
+        "gold": 0,
+        "candidate": 0,
+        "common": [],
+        "extra": [],
+        "missing": []
+      },
+      "PASS_TO_PASS": {
+        "base": 3,
+        "gold": 3,
+        "candidate": 3,
+        "common": [
+          "tests/test_build_linkcheck.py::test_anchors_ignored",
+          "tests/test_build_linkcheck.py::test_defaults",
+          "tests/test_build_linkcheck.py::test_defaults_json"
+        ],
+        "extra": [],
+        "missing": []
+      }
+    },
+    "fast": {
+      "patch_sha": "a3b41cc205bae88b1aec8c3d012b890604e207a7ee779a729c3f13563f436c4b",
+      "FAIL_TO_PASS": {
+        "base": 1,
+        "gold": 0,
+        "candidate": 0,
+        "common": [],
+        "extra": [],
+        "missing": []
+      },
+      "PASS_TO_PASS": {
+        "base": 3,
+        "gold": 3,
+        "candidate": 3,
+        "common": [
+          "tests/test_build_linkcheck.py::test_anchors_ignored",
+          "tests/test_build_linkcheck.py::test_defaults",
+          "tests/test_build_linkcheck.py::test_defaults_json"
+        ],
+        "extra": [],
+        "missing": []
+      }
+    }
+  },
+  "sphinx-doc__sphinx-8475": {
+    "auto": {
+      "patch_sha": "958ea446958ce0d315b09c2bfa2e08410e5fb2e400167b67c2ae9625948a25f3",
+      "FAIL_TO_PASS": {
+        "base": 1,
+        "gold": 0,
+        "candidate": 0,
+        "common": [],
+        "extra": [],
+        "missing": []
+      },
+      "PASS_TO_PASS": {
+        "base": 3,
+        "gold": 3,
+        "candidate": 3,
+        "common": [
+          "tests/test_build_linkcheck.py::test_anchors_ignored",
+          "tests/test_build_linkcheck.py::test_defaults",
+          "tests/test_build_linkcheck.py::test_defaults_json"
+        ],
+        "extra": [],
+        "missing": []
+      }
+    },
+    "direct": {
+      "patch_sha": "958ea446958ce0d315b09c2bfa2e08410e5fb2e400167b67c2ae9625948a25f3",
+      "FAIL_TO_PASS": {
+        "base": 1,
+        "gold": 0,
+        "candidate": 0,
+        "common": [],
+        "extra": [],
+        "missing": []
+      },
+      "PASS_TO_PASS": {
+        "base": 3,
+        "gold": 3,
+        "candidate": 3,
+        "common": [
+          "tests/test_build_linkcheck.py::test_anchors_ignored",
+          "tests/test_build_linkcheck.py::test_defaults",
+          "tests/test_build_linkcheck.py::test_defaults_json"
+        ],
+        "extra": [],
+        "missing": []
+      }
+    },
+    "fast": {
+      "patch_sha": "d9ab34d89515d94c535847b3c1416c2155bc51129e795a483710c86201e75669",
+      "FAIL_TO_PASS": {
+        "base": 1,
+        "gold": 0,
+        "candidate": 1,
+        "common": [],
+        "extra": [
+          "tests/test_build_linkcheck.py::test_TooManyRedirects_on_HEAD"
+        ],
+        "missing": []
+      },
+      "PASS_TO_PASS": {
+        "base": 3,
+        "gold": 3,
+        "candidate": 7,
+        "common": [
+          "tests/test_build_linkcheck.py::test_anchors_ignored",
+          "tests/test_build_linkcheck.py::test_defaults",
+          "tests/test_build_linkcheck.py::test_defaults_json"
+        ],
+        "extra": [
+          "tests/test_build_linkcheck.py::test_connect_to_selfsigned_fails",
+          "tests/test_build_linkcheck.py::test_connect_to_selfsigned_nonexistent_cert_file",
+          "tests/test_build_linkcheck.py::test_follows_redirects_on_GET",
+          "tests/test_build_linkcheck.py::test_invalid_ssl"
+        ],
+        "missing": []
+      }
+    }
+  }
+}

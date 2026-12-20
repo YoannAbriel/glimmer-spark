@@ -12,7 +12,7 @@ from evaluation.verified.pilot import sha
 from evaluation.verified.prepare import dataset
 
 from .feedback import diagnostic
-from .prepare import EXCLUDED, ROOT, images
+from .prepare import EXCLUDED, PARTIAL, ROOT, images
 from .run import AUTO, MODES, RETRIES, trial, trial_input, truncated
 
 
@@ -57,7 +57,7 @@ def score(ticket, profile):
     from swebench.harness.test_spec.test_spec import make_test_spec
 
     task = ticket["instance_id"]
-    pins = images() | images(True) | images(routing=True)
+    pins = images() | images(True) | images(routing=True) | images(holdout=True)
     row = json.loads((ROOT / f"{task}.{profile}.json").read_text())
     result = replay(trial_input(task, profile), profile, row)
     summary = {
@@ -112,9 +112,10 @@ def main():
     parser.add_argument("mode", choices=(*MODES, "controls"))
     parser.add_argument("--task")
     parser.add_argument("--sphinx", action="store_true")
+    parser.add_argument("--holdout", action="store_true")
     parser.add_argument("--routing", action="store_true")
     args = parser.parse_args()
-    pins = images(args.sphinx, routing=args.routing)
+    pins = images(args.sphinx, routing=args.routing, holdout=args.holdout)
     if args.task and args.task not in pins:
         parser.error("Unknown task for this suite")
     tasks = dataset(cases=pins)
@@ -128,7 +129,10 @@ def main():
             return
         if args.mode == "controls":
             _, result = controls(
-                tasks[task], images=pins, expected_failure=task in EXCLUDED
+                tasks[task],
+                images=pins,
+                expected_failure=task in EXCLUDED,
+                baseline_passes=PARTIAL.get(task, 0),
             )
             (ROOT / f"{task}.control").write_text(json.dumps(result))
         elif task not in EXCLUDED:

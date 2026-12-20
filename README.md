@@ -2,15 +2,26 @@
 
 **Glimmer Spark helps your local AI write code faster.** Run it on an NVIDIA DGX Spark and connect your editor and coding agents to the same server. When you edit a file, it can reuse unchanged code instead of generating it all over again.
 
-[Get started](QUICKSTART.md) · [Try the offline demo](#try-it-without-a-gpu) · [Agent benchmarks](evaluation/explore/AUTO.md) · [Other benchmarks](evaluation/) · [How it works](docs/)
+[Get started](QUICKSTART.md) · [Try the offline demo](#try-it-without-a-gpu) · [Agent benchmarks](evaluation/explore/HOLDOUT.md) · [Other benchmarks](evaluation/) · [How it works](docs/)
 
 ## How much time does it save?
 
-On [15 new issues across four Python projects](evaluation/explore/AUTO.md), the agent solved **10/15 in 135.60 s** with automatic routing at a four-file threshold. Always using `fast` solved the same ten in 359.21 s. Always using `direct` took 98.25 s and solved nine. These are single runs before grading, with three other tickets excluded because the reference solutions failed locally.
+On [12 fresh Python issues](evaluation/explore/HOLDOUT.md), **direct fixed 7 in 103 seconds**, including startup and tests. Automatic routing fixed the same seven in 221 seconds. Always using reasoning fixed eight in 419 seconds. It caught two bugs direct missed and missed one direct fixed.
+
+One ticket already passed part of its baseline. With that ticket removed, the scores are **6/11, 6/11 and 7/11** respectively. These are single runs on a small sample. The earlier routing gain did not carry over.
+
+![Time from launch to the last test result](docs/holdout.svg)
+
+<details>
+<summary>Earlier routing experiments and their limitations</summary>
+
+On [15 issues across four Python projects](evaluation/explore/AUTO.md), the agent solved **10/15 in 135.60 s** with automatic routing at a four-file threshold. Always using `fast` solved the same ten in 359.21 s. Always using `direct` took 98.25 s and solved nine. These are single runs before grading, with three other tickets excluded because the reference solutions failed locally.
 
 In a separate follow-up, we let the agent reopen a file named in a rejected edit. That version solved **11/15 in 133.96 s**. We added the rule after seeing these failures. [See the test costs and two end-to-end runs](evaluation/explore/AUTO.md#does-keeping-one-server-warm-actually-help).
 
 ![How routing affects time and the number of issues solved](docs/auto.svg)
+
+</details>
 
 <details>
 <summary>Earlier results on the 15 issues used to tune routing</summary>
@@ -134,6 +145,8 @@ curl -q --noproxy '*' -i http://127.0.0.1:18042/v1/chat/completions \
 ## Propose a Python fix
 
 Give the experimental agent a local Git repository and an issue description. It searches Python sources, reads relevant sections and writes one patch for review. It can change multiple files. It never applies the patch or runs project code.
+
+**Prefer chat?** [Start the optional repair adapter](evaluation/explore/CHAT.md) for one trusted repository. Ask `glimmer-repair` for a diff. If it fails your tests, try `glimmer-repair-reason` on the same engine with the default profile. The adapter runs separately from ordinary chat.
 
 **Preview the decision on CPU.** Run from the Glimmer Spark directory with the project set to a trusted local Git checkout.
 

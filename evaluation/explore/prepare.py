@@ -13,6 +13,9 @@ from evaluation.verified.prepare import IMAGES, container, dataset
 
 ROOT = Path(".lab/explore")
 
+# One test labelled FAIL_TO_PASS already passes. Report this ticket separately.
+PARTIAL = {"django__django-11099": 1}
+
 # Keep the full selection public, including failed reference controls.
 EXCLUDED = {
     "django__django-10097": "Full Django suite fails on the original and reference revisions",
@@ -21,9 +24,11 @@ EXCLUDED = {
 }
 
 
-def images(sphinx=False, *, routing=False):
-    if routing and sphinx:
+def images(sphinx=False, *, routing=False, holdout=False):
+    if sum((routing, sphinx, holdout)) > 1:
         raise ValueError("Choose one suite")
+    if holdout:
+        return json.loads(Path(__file__).with_name("holdout.json").read_text())
     if routing:
         return json.loads(Path(__file__).with_name("routing.json").read_text())
     if sphinx:
@@ -79,6 +84,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pull", action="store_true")
     parser.add_argument("--sphinx", action="store_true")
+    parser.add_argument("--holdout", action="store_true")
     parser.add_argument("--routing", action="store_true")
     args = parser.parse_args()
-    prepare(images(args.sphinx, routing=args.routing), args.pull)
+    prepare(images(args.sphinx, routing=args.routing, holdout=args.holdout), args.pull)

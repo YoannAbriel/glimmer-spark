@@ -13,7 +13,7 @@ from .routing import file_count
 from .run import AUTO
 
 OUTPUT = Path("results/routing.jsonl")
-MODES = ("direct", "fast", *AUTO)
+MODES = ("direct", "fast", "auto", "auto4", "reopen")
 
 
 def previous():

@@ -1,6 +1,6 @@
 # When should the agent spend more time on a fix?
 
-[Try the CLI](../../#propose-a-python-fix) · [15 earlier issues](TRANSFER.md) · [Raw measurements](../../results/routing.jsonl) · [Check the numbers](route_report.py)
+[Later test on 12 fresh issues including grading](HOLDOUT.md) · [Chat adapter](CHAT.md) · [Try the CLI](../../#propose-a-python-fix) · [15 earlier issues](TRANSFER.md) · [Raw measurements](../../results/routing.jsonl) · [Check the numbers](route_report.py)
 
 **The agent can switch modes without loading a second copy of the model.** It reads the issue and searches a snapshot of the Python package. A name defined in several files is a reason to spend more time checking which implementation to edit.
 
@@ -46,6 +46,8 @@ The [grader](../verified/grade.py) checks the original code and reference patch 
 | Django 10097 | The harness ran 12,317 tests. Both original and reference runs had hundreds of errors, including database setup failures. |
 | Sphinx 8269 | External link checks failed without network access. Only 2 of 5 regression checks passed. |
 | Sphinx 8475 | External link checks failed without network access. Only 14 of 17 regression checks passed. |
+
+The [per-test audit](../../results/exclusions.json) compares the missing or failing checks by name. On both Sphinx tickets the old automatic agent and the reference passed the targeted bug test and missed exactly the same three external checks as the original code. On Sphinx 8475, `fast` also missed the target and four additional regressions. On Django 10097 the original, reference and automatic runs all missed the same seven required fixes and five regressions. The full-suite errors make this ticket inconclusive. None of these diagnostics count as successes. Run `python -m evaluation.explore.audit` on the grading host with the original base, reference and candidate logs and trajectories to check the comparison.
 
 ## Does keeping one server warm actually help?
 

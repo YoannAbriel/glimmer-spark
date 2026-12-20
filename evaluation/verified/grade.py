@@ -111,7 +111,7 @@ def evaluate(spec, image, diff, label, *, images=IMAGES):
     }
 
 
-def controls(ticket, *, images=IMAGES, expected_failure=False):
+def controls(ticket, *, images=IMAGES, expected_failure=False, baseline_passes=0):
     from swebench.harness.test_spec.test_spec import make_test_spec
 
     spec = make_test_spec(ticket, namespace="swebench")
@@ -123,7 +123,8 @@ def controls(ticket, *, images=IMAGES, expected_failure=False):
         if gold["resolved"]:
             raise ValueError(f"Previously excluded reference now passes: {task}")
     elif (
-        base["FAIL_TO_PASS"]
+        base["FAIL_TO_PASS"] != baseline_passes
+        or base["resolved"]
         or base["PASS_TO_PASS"] != len(spec.PASS_TO_PASS)
         or not gold["resolved"]
     ):
