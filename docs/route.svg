@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="578" viewBox="0 0 1200 578" role="img" aria-labelledby="title desc">
+<title id="title">Aiguillage de quatre requêtes</title>
+<desc id="desc">Une demande vers code6, trois vers batch et une cinquième à réessayer si les quatre sont encore actives.</desc>
+<defs></defs>
+<rect x="0" y="0" width="1200" height="578" rx="18" fill="#F3F7FE"/>
+<text x="44" y="62" fill="#10284B" font-size="40" font-weight="700" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="-1.1">Quatre demandes, deux moteurs</text>
+<text x="46" y="103" fill="#476083" font-size="24" font-weight="400" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">Exemple sur GB10 avec Glimmer et quatre places libres au départ.</text>
+<rect x="46" y="146" width="273" height="316" rx="15" fill="#fff" stroke="#BDCCE6" stroke-width="2"/>
+<path d="M47 208h271" fill="none" stroke="#BDCCE6" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="70" y="186" fill="#10284B" font-size="26" font-weight="700" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">Requêtes</text>
+<circle cx="250" cy="176" r="4.8" fill="#9DB0D0"/>
+<circle cx="267" cy="176" r="4.8" fill="#9DB0D0"/>
+<circle cx="284" cy="176" r="4.8" fill="#9DB0D0"/>
+<circle cx="82" cy="244" r="19" fill="#244BD3"/>
+<text x="82" y="252" fill="white" font-size="22" font-weight="700" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">1</text>
+<text x="118" y="252" fill="#132C52" font-size="22" font-weight="500" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">Éditer un fichier</text>
+<circle cx="82" cy="304" r="19" fill="#007867"/>
+<text x="82" y="312" fill="white" font-size="22" font-weight="700" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">2</text>
+<text x="118" y="312" fill="#132C52" font-size="22" font-weight="500" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">Écrire un test</text>
+<circle cx="82" cy="364" r="19" fill="#007867"/>
+<text x="82" y="372" fill="white" font-size="22" font-weight="700" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">3</text>
+<text x="118" y="372" fill="#132C52" font-size="22" font-weight="500" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">Relire le code</text>
+<circle cx="82" cy="424" r="19" fill="#007867"/>
+<text x="82" y="432" fill="white" font-size="22" font-weight="700" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">4</text>
+<text x="118" y="432" fill="#132C52" font-size="22" font-weight="500" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">Expliquer un bug</text>
+<path d="M319 244 H345 C388 244 382 253 431 253" fill="none" stroke="#244BD3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M418 247l10 6 -10 6" fill="none" stroke="#244BD3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M319 304 H345 C388 304 382 287 431 287" fill="none" stroke="#007867" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M418 281l10 6 -10 6" fill="none" stroke="#007867" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M319 364 H345 C388 364 382 321 431 321" fill="none" stroke="#007867" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M418 315l10 6 -10 6" fill="none" stroke="#007867" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M319 424 H345 C388 424 382 355 431 355" fill="none" stroke="#007867" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M418 349l10 6 -10 6" fill="none" stroke="#007867" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="438" y="193" width="239" height="242" rx="18" fill="#10284B"/>
+<text x="557" y="321" fill="white" font-size="37" font-weight="700" text-anchor="middle" font-family="ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace" letter-spacing="0">auto</text>
+<text x="557" y="362" fill="#CEE1FF" font-size="23" font-weight="500" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">Routeur local</text>
+<text x="557" y="400" fill="#9BBDF3" font-size="18" font-weight="500" text-anchor="middle" font-family="ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace" letter-spacing="0">127.0.0.1</text>
+<path d="M514 246H542C560 246 557 226 573 226H597" fill="none" stroke="#69F2D2" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M542 246C560 246 557 266 573 266H597" fill="none" stroke="#99BAFF" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="514" cy="246" r="6" fill="white"/>
+<circle cx="597" cy="266" r="6" fill="#99BAFF"/>
+<circle cx="597" cy="226" r="6" fill="#69F2D2"/>
+<path d="M677 257H710Q731 257 731 236V224Q731 203 752 203H786" fill="none" stroke="#244BD3" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M774 197l10 6 -10 6" fill="none" stroke="#244BD3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M677 362H710Q731 362 731 383Q731 404 752 404H786" fill="none" stroke="#007867" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M774 398l10 6 -10 6" fill="none" stroke="#007867" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="796" y="146" width="358" height="134" rx="16" fill="#E1E9FF" stroke="#BCD0F6" stroke-width="1.8"/>
+<text x="820" y="193" fill="#244BD3" font-size="30" font-weight="700" text-anchor="start" font-family="ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace" letter-spacing="0">code6</text>
+<circle cx="1110" cy="182" r="19" fill="#244BD3"/>
+<text x="1110" y="190" fill="white" font-size="22" font-weight="700" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">1</text>
+<text x="820" y="234" fill="#10284B" font-size="24" font-weight="600" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">La première requête</text>
+<text x="820" y="262" fill="#476083" font-size="21" font-weight="400" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">1 place dédiée</text>
+<rect x="796" y="307" width="358" height="155" rx="16" fill="#D9F5F0" stroke="#9ADCCE" stroke-width="1.8"/>
+<text x="820" y="359" fill="#007867" font-size="30" font-weight="700" text-anchor="start" font-family="ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace" letter-spacing="0">batch</text>
+<circle cx="1016" cy="348" r="19" fill="#007867"/>
+<text x="1016" y="356" fill="white" font-size="22" font-weight="700" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">2</text>
+<circle cx="1063" cy="348" r="19" fill="#007867"/>
+<text x="1063" y="356" fill="white" font-size="22" font-weight="700" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">3</text>
+<circle cx="1110" cy="348" r="19" fill="#007867"/>
+<text x="1110" y="356" fill="white" font-size="22" font-weight="700" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">4</text>
+<text x="820" y="403" fill="#10284B" font-size="24" font-weight="600" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">Les trois suivantes</text>
+<text x="820" y="436" fill="#476083" font-size="21" font-weight="400" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">3 places en parallèle</text>
+<path d="M46 491H1154" fill="none" stroke="#C6D5EB" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="70" cy="535" r="19" fill="#AA431A"/>
+<text x="70" y="543" fill="white" font-size="22" font-weight="700" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">5</text>
+<text x="107" y="543" fill="#10284B" font-size="24" font-weight="600" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">Si tout est occupé</text>
+<path d="M350 535H405" fill="none" stroke="#AA431A" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M395 529l10 6 -10 6" fill="none" stroke="#AA431A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="435" y="544" fill="#AA431A" font-size="26" font-weight="700" text-anchor="start" font-family="ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace" letter-spacing="0">HTTP 429</text>
+<text x="615" y="543" fill="#132C52" font-size="23" font-weight="500" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">Le client peut réessayer après 1 seconde.</text></svg>

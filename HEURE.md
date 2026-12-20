@@ -33,6 +33,8 @@ Après la première lecture, le serveur réévalue 33, 21 puis 26 tokens pour de
 
 ## Réponses complètes à température zéro
 
+![code6 atteint 72,38 tok/s et termine en 70,96 secondes. Le profil direct échoue sur la médiane. Trois profils sélectionnés dans la série ci-dessous.](docs/mesures.svg)
+
 Les mêmes six [requêtes](quality.py) sont envoyées à chaque essai avec les mêmes paramètres HTTP, y compris la graine. Les profils directs modifient le gabarit local avant génération. La répétition de la tâche des créneaux est exclue des totaux. Les 1 015 vérifications se répartissent entre 101 sur la file, 501 sur les créneaux, 91 sur le cache, 321 sur la planification et une sur le JSON. Elles ne représentent donc pas 1 015 problèmes indépendants. La revue en français est lue séparément. Les [réponses visibles](results/hour-quality.jsonl) et les [contrôles isolés](results/hour-scores.jsonl) portent le même identifiant, avec le suffixe `scores` côté contrôles.
 
 | Profil ou essai | Contrôles | Six réponses | Quatre tâches Python | Débit global | Tokens |

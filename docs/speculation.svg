@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+<title id="title">Décodage spéculatif</title>
+<desc id="desc">Après return, une seule suite est retenue. Les alternatives y, moins et 2 sont écartées.</desc>
+<defs></defs>
+<rect x="0" y="0" width="1200" height="620" rx="18" fill="#F3F7FE"/>
+<text x="44" y="62" fill="#10284B" font-size="40" font-weight="700" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="-1.1">Comment avancer de plusieurs tokens à la fois</text>
+<text x="46" y="103" fill="#476083" font-size="24" font-weight="400" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">L’auxiliaire propose des suites. Le modèle principal les vérifie ensemble.</text>
+<rect x="44" y="137" width="1112" height="288" rx="16" fill="white"/>
+<text x="146" y="184" fill="#476083" font-size="24" font-weight="600" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">Début connu</text>
+<text x="492" y="184" fill="#476083" font-size="24" font-weight="600" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">Propositions de l’auxiliaire</text>
+<text x="952" y="184" fill="#476083" font-size="24" font-weight="600" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">Suite retenue</text>
+<path d="M210 246 c45 0 25 106 100 106" fill="none" stroke="#A5B7CF" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 7"/>
+<path d="M210 246 h100" fill="none" stroke="#007867" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M296 240l10 6 -10 6" fill="none" stroke="#007867" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M376 246 c45 0 25 106 100 106" fill="none" stroke="#A5B7CF" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 7"/>
+<path d="M376 246 h100" fill="none" stroke="#007867" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M462 240l10 6 -10 6" fill="none" stroke="#007867" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M542 246 c45 0 25 106 100 106" fill="none" stroke="#A5B7CF" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 7"/>
+<path d="M542 246 h100" fill="none" stroke="#007867" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M628 240l10 6 -10 6" fill="none" stroke="#007867" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="74" y="214" width="144" height="64" rx="12" fill="#10284B"/>
+<text x="146" y="256" fill="white" font-size="30" font-weight="700" text-anchor="middle" font-family="ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace" letter-spacing="0">return</text>
+<rect x="310" y="214" width="76" height="64" rx="12" fill="#007867"/>
+<text x="348" y="256" fill="white" font-size="30" font-weight="700" text-anchor="middle" font-family="ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace" letter-spacing="0">x</text>
+<rect x="310" y="320" width="76" height="64" rx="12" fill="#EFF4FC"/>
+<text x="348" y="362" fill="#476083" font-size="30" font-weight="700" text-anchor="middle" font-family="ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace" letter-spacing="0">y</text>
+<path d="M395 346 l12 12 m-12 0 l12 -12" fill="none" stroke="#AA431A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="476" y="214" width="76" height="64" rx="12" fill="#007867"/>
+<text x="514" y="256" fill="white" font-size="30" font-weight="700" text-anchor="middle" font-family="ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace" letter-spacing="0">+</text>
+<rect x="476" y="320" width="76" height="64" rx="12" fill="#EFF4FC"/>
+<text x="514" y="362" fill="#476083" font-size="30" font-weight="700" text-anchor="middle" font-family="ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace" letter-spacing="0">−</text>
+<path d="M561 346 l12 12 m-12 0 l12 -12" fill="none" stroke="#AA431A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="642" y="214" width="76" height="64" rx="12" fill="#007867"/>
+<text x="680" y="256" fill="white" font-size="30" font-weight="700" text-anchor="middle" font-family="ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace" letter-spacing="0">1</text>
+<rect x="642" y="320" width="76" height="64" rx="12" fill="#EFF4FC"/>
+<text x="680" y="362" fill="#476083" font-size="30" font-weight="700" text-anchor="middle" font-family="ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace" letter-spacing="0">2</text>
+<path d="M727 346 l12 12 m-12 0 l12 -12" fill="none" stroke="#AA431A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M718 246 H784" fill="none" stroke="#007867" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M774 240l10 6 -10 6" fill="none" stroke="#007867" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="807" y="214" width="316" height="64" rx="12" fill="#D5F8EF"/>
+<text x="965" y="256" fill="#007867" font-size="30" font-weight="700" text-anchor="middle" font-family="ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace" letter-spacing="0">return x + 1</text>
+<text x="966" y="340" fill="#132C52" font-size="24" font-weight="700" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">Une seule branche</text>
+<text x="966" y="374" fill="#476083" font-size="23" font-weight="500" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">prolonge la réponse.</text>
+<rect x="44" y="452" width="1112" height="81" rx="14" fill="#10284B"/>
+<g transform="translate(85 492) scale(1)" >
+<path d="M0 -20 C2 -6 6 -2 20 0 C6 2 2 6 0 20 C-2 6 -6 2 -20 0 C-6 -2 -2 -6 0 -20Z" fill="#69F2D2"/></g>
+<text x="122" y="501" fill="white" font-size="26" font-weight="600" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">Si les propositions échouent, le modèle principal fournit le prochain token.</text>
+<text x="46" y="586" fill="#476083" font-size="23" font-weight="500" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">Exemple simplifié du profil code6. Les blocs illustrent des fragments de code.</text></svg>

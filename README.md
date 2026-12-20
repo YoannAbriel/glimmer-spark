@@ -1,8 +1,12 @@
-# Glimmer Spark
+# ![Glimmer Spark](docs/glimmer.svg)
 
-Serveur local pour les modèles de texte GGUF sur NVIDIA DGX Spark. Une seule adresse accepte les requêtes de votre éditeur et de vos agents. Le routeur choisit un moteur libre selon le modèle chargé, le contenu de la demande et le nombre de requêtes en cours.
+**Un serveur local pour votre éditeur et vos agents de code sur NVIDIA DGX Spark.** Glimmer Spark charge un modèle de texte GGUF et expose une seule API Chat Completions. Avec Glimmer et DFlash-2 sur GB10, le modèle principal peut vérifier plusieurs tokens à la fois. Les autres modèles compatibles avec llama.cpp disposent d’un mode de reprise du texte déjà présent.
 
-[English quick start](QUICKSTART.md) · [Licence MIT](LICENSE) · [Contribuer](CONTRIBUTING.md) · [Résultats et limites](HEURE.md) · [Laboratoire](LAB.md)
+[Installation](#installer-sur-le-spark) · [Guide illustré](docs/) · [PDF en 4 pages](docs/guide.pdf) · [English quick start](QUICKSTART.md) · [Contribuer](CONTRIBUTING.md) · [Licence MIT](LICENSE)
+
+![Sur quatre places libres, code6 reçoit la première demande et batch les trois suivantes. Une cinquième reçoit HTTP 429 si toutes les places sont prises.](docs/route.svg)
+
+**Essayer sans GPU.** Ouvrez [docs/explorer.html](docs/explorer.html) dans votre navigateur après téléchargement. Dans l’onglet **Débit**, comparez le temps nécessaire pour écrire 1 000 tokens en solo et en groupe. Dans **Routage**, ajoutez deux demandes à l’exemple initial et libérez une place en cliquant sur son numéro.
 
 ## Installer sur le Spark
 
@@ -83,6 +87,14 @@ Depuis la racine du projet à modifier, le client produit un diff à relire, san
 python3 /chemin/vers/glimmer-spark/edit.py --model auto --reuse src/module.py "Traite le cas vide" > proposition.diff
 git apply --check proposition.diff
 ```
+
+## Quel gain pour le développement ?
+
+![Six tâches en série sur GB10 à température zéro. Le modèle seul prend 352,21 s, DFlash classique 95,86 s et le profil code 72,88 s.](docs/classique.svg)
+
+Ces [six exercices](QUALITE.md) comparent trois profils sur un flux unique. Ils mesurent l’attente jusqu’à la fin des réponses, hors chargement initial. La compilation et l’intégration du code restent à chronométrer séparément.
+
+Une [autre série](HEURE.md) compare `code` et `code6`. Le débit de décodage augmente de 17,9 % mais le temps gagné se limite à 2,8 % sur ce lot. Pour comprendre cet écart et le rôle des 32 agents, voir [les schémas et les mesures](docs/).
 
 ## Validation et licence
 

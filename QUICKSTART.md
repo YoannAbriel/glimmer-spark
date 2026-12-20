@@ -1,8 +1,10 @@
-# Glimmer Spark
+# ![Glimmer Spark](docs/glimmer.svg)
 
 Run a text GGUF on an NVIDIA DGX Spark and share a local Chat Completions endpoint between an editor and coding agents. The tested platform is Linux ARM64, GB10 and CUDA 13. Other NVIDIA GPUs are experimental.
 
 [French guide](README.md) · [Test results](VALIDATION.md) · [License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+
+![With four free slots, code6 takes the first request and batch takes the next three. A fifth gets HTTP 429 if all four are still active.](docs/route.en.svg)
 
 ## Build
 
@@ -29,5 +31,13 @@ The gateway supports text, one completion per request and streaming. Check `/hea
 On GB10 the default is four slots when the memory estimate allows it, otherwise one. Multiple slots launch two processes, each loading the weights. Use `--slots 1` for one copy. Default context per slot is 16,384 tokens. For a larger group try `--slots 32 --ctx 4096` with sufficient memory. Stop with Ctrl+C.
 
 Use on a trusted machine only. The gateway and engines bind to loopback without authentication. Keep ports 18042–18044 private. The experimental direct-answer profile is excluded from auto routing because it failed calculation and JSON tests.
+
+## Reading performance numbers
+
+![One stream generates six tokens in six steps. Four parallel streams produce twenty-four in total, still six per stream.](docs/parallel.en.svg)
+
+Aggregate throughput counts tokens from all active responses. For example, 202 tokens/s shared equally by 32 continuously active agents means about 6.31 tokens/s per agent. This calculation illustrates the difference between aggregate and individual rates. The [32-slot smoke test](VALIDATION.md) checked short answers only. For single-request measurements, see the [temperature-zero comparison](QUALITE.md) and the [tuning report](HEURE.md).
+
+## License
 
 The original code is free to use, modify and redistribute under the MIT license. Keep all required notices. Model weights have separate terms.

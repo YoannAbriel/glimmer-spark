@@ -4,6 +4,8 @@
 
 ## Résultat sur le Spark
 
+![Le profil code réduit la durée totale de 79,3 % face au modèle seul et de 24 % face à DFlash classique.](docs/classique.svg)
+
 Sur ces six exercices, je garderais le profil `code` pour développer. Les trois variantes passent les mêmes contrôles et le profil code termine chaque exercice plus vite. La lisibilité varie selon la tâche. Pour le cache et la file de rendu, j’ai préféré les solutions classiques.
 
 | Profil | Contrôles réussis | Temps des 6 réponses | Tokens générés | Décodage global |

@@ -8,6 +8,8 @@ Expérience locale sur le GB10 pour accélérer une seule génération de code. 
 
 Le modèle auxiliaire DFlash-2 calcule des suites possibles. Glimmer Turbo propose de vérifier plusieurs branches lors du même passage du modèle principal. Un seul chemin est retenu. Le reste du travail est perdu si les prédictions sont fausses.
 
+![Exemple simplifié de vérification simultanée de plusieurs suites possibles après return.](docs/speculation.svg)
+
 Notre changement dans `budget.hpp` choisit la largeur au cours de la génération. Il estime le gain marginal de huit candidats à partir de la probabilité d’atteindre le candidat suivant et du déclin observé sur quatre positions. Il compare ce gain à la masse de probabilité déjà couverte, pondérée par le surcoût relatif du prochain palier. Les trois surcoûts sont des hypothèses réglables, pas des constantes du GB10. La décision précède le tirage du candidat suivant. Elle ne modifie ni la distribution cible ni la règle de vérification du moteur. Des différences numériques et des tirages différents restent possibles.
 
 Sans `SPARK_TREE_COST`, les seuils de Glimmer Turbo restent actifs. Avec `SPARK_TRACE=1`, les largeurs réellement construites et les conversions de tenseurs sont comptées. Les entrées du journal ne contiennent ni texte généré ni identifiants de tokens dans cette instrumentation.

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glimmer Spark · Du token à la réponse</title>
+<style>
+  * {box-sizing:border-box}
+  body {margin:0;background:#dfe7f6;color:#10284b;font-family:Arial,Helvetica,sans-serif}
+  main {width:min(100%,1280px);margin:auto;container-type:inline-size}
+  article {margin-bottom:2cqw;background:white;padding:0 3.125cqw;height:71.875cqw;display:flex;flex-direction:column;break-after:page}
+  article:last-child {break-after:auto;margin-bottom:0}
+  header,footer {display:flex;align-items:center;gap:1cqw;font-weight:bold}
+  header {height:7cqw;font-size:2.1cqw;letter-spacing:-.05cqw}
+  header span {margin-left:auto;font-size:1.45cqw;letter-spacing:.09cqw;color:#244bd3}
+  i {background:#244bd3;width:2.7cqw;height:2.7cqw;display:grid;place-items:center;border-radius:25%}
+  i:before {content:"";background:#76ffde;width:68%;height:68%;clip-path:polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%)}
+  img {width:100%;display:block}
+  p {font-size:1.83cqw;line-height:1.38;margin:auto 1cqw;color:#304e77}
+  b {color:#10284b}
+  footer {height:4.8cqw;border-top:1px solid #bbcae5;font-size:1.35cqw;color:#476083}
+  footer span {margin-left:auto;color:#244bd3}
+  @page {size:1280px 920px;margin:0}
+  @media print {body {background:white;print-color-adjust:exact} article {margin:0}}
+</style>
+<main>
+  <article>
+    <header><i></i>Glimmer Spark <span>01 / DÉBIT</span></header>
+    <img src="parallel.svg" alt="Six étapes de génération donnent six tokens par agent, soit vingt-quatre pour quatre agents.">
+    <p><b>Pourquoi 202 tokens/s à 32 agents ne donnent-ils pas 202 tokens/s en solo ?</b><br>
+      Si 32 réponses avancent ensemble à 202 tokens/s au total, chacune reçoit en moyenne 6,31 tokens/s. Une réponse isolée à 30 tokens/s avance donc plus vite. Le GPU partage le travail entre les demandes, mais chaque texte dépend de ses propres tokens précédents.</p>
+    <footer>Exemple de calcul à charge constante · Les vitesses individuelles peuvent varier.<span>01 / 04</span></footer>
+  </article>
+  <article>
+    <header><i></i>Glimmer Spark <span>02 / DÉCODAGE</span></header>
+    <img src="speculation.svg" alt="L’auxiliaire propose plusieurs suites après return. Le modèle principal retient x + 1.">
+    <p><b>Pour accélérer une seule réponse, il faut anticiper sa suite.</b> Quand plusieurs propositions sont justes, une vérification peut faire avancer le texte de plusieurs tokens. Pour une petite retouche, le moteur peut aussi reprendre des passages inchangés du fichier et les vérifier en bloc.</p>
+    <footer>Voir RESULTATS.md · Les gains dépendent du texte à générer et du coût des vérifications.<span>02 / 04</span></footer>
+  </article>
+  <article>
+    <header><i></i>Glimmer Spark <span>03 / ROUTAGE</span></header>
+    <img src="route.svg" alt="Glimmer traite une requête avec code6 et trois avec batch. La cinquième reçoit une erreur 429 si tout est occupé.">
+    <p><b>Chaque moteur a ses propres places.</b> Avec Glimmer et DFlash-2 sur GB10, le routeur préfère code6 dès que sa place se libère. Avec un autre GGUF, il privilégie lookup pour une retouche détectée et plain pour une demande générale. À saturation, le client doit renvoyer la demande.</p>
+    <footer>Voir VALIDATION.md et router.py · Simuler les emplacements dans explorer.html.<span>03 / 04</span></footer>
+  </article>
+  <article>
+    <header><i></i>Glimmer Spark <span>04 / MESURES</span></header>
+    <img src="mesures.svg" alt="Sur six tâches, code6 termine en 70,96 secondes, contre 73 pour code. Le profil direct échoue sur un calcul.">
+    <p><b>Chronométrez la tâche complète.</b> Le profil code6 génère 4 901 tokens contre 4 290 pour code. Le débit augmente de 17,9 % et l’attente baisse de 2,8 %. Les 1 015 contrôles portent sur cinq tâches. La sixième, une revue en français, est évaluée séparément.</p>
+    <footer>HEURE.md · 20 décembre 2026 · Essais ha0, hw6 et hf0 · Temps HTTP hors chargement initial.<span>04 / 04</span></footer>
+  </article>
+</main>
+</html>

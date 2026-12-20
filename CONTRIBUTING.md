@@ -38,3 +38,9 @@ Pour une vulnérabilité, contactez les responsables en privé. Utilisez le sign
 ## Licence
 
 En soumettant une contribution, vous acceptez sa diffusion sous [licence MIT](LICENSE) et confirmez que vous disposez des droits nécessaires. Citez les sources externes et conservez leurs mentions de licence. Les [composants tiers](THIRD_PARTY_NOTICES.md) gardent leurs conditions propres.
+
+## Mettre à jour les schémas
+
+Les fichiers SVG de [docs](docs/) sont autonomes. Conservez les textes alternatifs, les variantes anglaises de `route` et `parallel`, et les références aux données des essais. Ouvrez [guide.html](docs/guide.html) depuis une copie locale et imprimez les quatre pages au format PDF, avec les arrière-plans activés, sans marges ni en-têtes. Vérifiez le résultat avant de remplacer `docs/guide.pdf`.
+
+Si les priorités de [router.py](router.py) changent, vérifiez aussi le [simulateur](docs/explorer.html). Essayez un emplacement, quatre puis 32, les deux familles de modèles, la saturation et le retour d’une place libre.
