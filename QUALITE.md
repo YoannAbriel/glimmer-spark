@@ -60,6 +60,24 @@ Les quatre programmes sont pris tels quels, sans retirer des balises ni réparer
 | JSON | Objet décodé comparé à une référence calculée indépendamment. Six succès, échecs c et h, médiane 24,5 et p95 de 100. |
 | Revue | Lecture qualitative de l’enchaînement des appels, de l’exclusion par clé, du parallélisme entre clés et d’une nouvelle tentative après exception. Limite de 120 mots décomptés par séparation sur les espaces. |
 
+## Débit supplémentaire en solo
+
+Le profil `code` produit 4 290 tokens au cours de 730 passages de vérification tracés sur les six prompts. Cela représente environ 5,88 tokens par passage de 95,5 ms en décodage. Il s’agit d’une estimation qui inclut aussi le premier token de chaque réponse. Pour atteindre 100 tokens/s, il faudrait environ 9,55 tokens utiles par passage à coût inchangé, ou un passage de 58,8 ms à rendement inchangé.
+
+Dix configurations ont été comparées sur deux sorties de 192 tokens à température zéro, Python puis TypeScript. Le profil témoin `solo0` reprend les paramètres du profil code. Le candidat `solo3` active le masque DRAFTOPT 143 et utilise les coefficients de coût 0,02, 0,20 et 0,60. Il demande un gain estimé plus élevé pour élargir l’arbre, surtout au-delà de 16 positions. Il est passé de 8,76 s à 8,25 s sur les deux réponses cumulées. Le texte TypeScript change. Ce test court sert à choisir un candidat, sans prouver une amélioration générale.
+
+Sur les six exercices complets, le candidat passe les 1 015 contrôles. Par rapport à la série initiale, son débit de décodage global augmente de 61,50 à 63,11 tok/s, mais il produit 4 747 tokens au lieu de 4 290. La durée totale passe de 72,88 à 78,43 s. Le candidat ne devient donc pas le réglage conseillé. Les mesures correspondent à un passage par série à des heures différentes et les textes diffèrent sur cinq exercices. Le gain de débit est trop petit pour tirer une conclusion générale.
+
+Pour la suite, la piste la plus directe est d’améliorer la prédiction des prochains tokens de code par l’auxiliaire. Mesurer le nombre de tokens utiles par passage et la durée de chaque passage séparément permet de détecter un auxiliaire plus précis mais trop coûteux. Il faut aussi comparer le temps jusqu’à un correctif qui passe les tests, en particulier quand les réponses ne font pas la même longueur.
+
+Les réglages s’appliquent exclusivement au profil code pendant la mesure. Pour répéter le contrôle sur le Spark, lancer une seule série à la fois puis utiliser `grade.py` comme indiqué plus bas.
+
+```bash
+systemd-run --user --collect --working-directory="$PWD" --unit=glimmer-candidat python3 -u quality.py candidat code --code-draft-opt 143 --code-cost 0.02,0.20,0.6
+```
+
+[Essais courts](results/tuning.jsonl) · [Réponses du candidat](results/candidate.jsonl) · [Tests du candidat](results/candidate-scores.jsonl)
+
 ## Reproduire
 
 Exécuter depuis le dépôt sur le Spark, moteur déjà compilé et GPU disponible. Choisir un nouveau nom de série pour éviter d’écraser des mesures. Attendre la fin de la première commande et relire les réponses avant l’évaluation.

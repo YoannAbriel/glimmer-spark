@@ -7,6 +7,19 @@ import quality
 
 
 class Quality(unittest.TestCase):
+    def test_sweep_preserves_controls(self):
+        for name in ("classic", "reference"):
+            self.assertEqual(
+                quality.profile_command(name),
+                quality.profile_command(name, 143, "0.02,0.20,0.6"),
+            )
+        self.assertNotIn("-md", quality.profile_command("classic")[0])
+        self.assertIn("-md", quality.profile_command("reference")[0])
+        _, env = quality.profile_command("code", 143, "0.02,0.20,0.6")
+        self.assertEqual(env["DRAFTOPT"], "143")
+        self.assertEqual(env["SPARK_TREE_COST"], "0.02,0.20,0.6")
+        self.assertEqual(quality.profile_command("code")[1]["DRAFTOPT"], "0")
+
     def test_requests(self):
         for name, prompt in quality.PROMPTS.items():
             data = quality.request(name)

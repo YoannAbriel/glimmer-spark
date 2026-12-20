@@ -147,11 +147,41 @@ def generate(proc, log, name):
     }
 
 
+def profile_command(profile, draft_opt=0, cost=None):
+    cmd, env = bench.command(
+        "reference" if profile == "classic" else profile,
+        kernels="loop",
+        cost=cost if profile == "code" else None,
+    )
+    if profile == "classic":
+        del cmd[cmd.index("-md") : cmd.index("--jinja")]
+    if profile == "code":
+        env["DRAFTOPT"] = str(draft_opt)
+    return cmd, env
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("tag")
     p.add_argument("profiles", nargs="+", choices=("classic", "reference", "code"))
+    p.add_argument(
+        "--code-draft-opt",
+        type=int,
+        default=0,
+        help="Experimental draft kernel mask for code only",
+    )
+    p.add_argument("--code-cost", help="Three tree growth costs for code only")
     args = p.parse_args()
+    if args.code_cost is not None:
+        try:
+            costs = [float(value) for value in args.code_cost.split(",")]
+        except ValueError:
+            p.error("Expected three decimal costs")
+        if len(costs) != 3 or not all(0 <= value <= 5 for value in costs):
+            p.error("Expected three costs in [0, 5]")
+        args.code_cost = ",".join(map(str, costs))
+    if "code" not in args.profiles and (args.code_cost or args.code_draft_opt):
+        p.error("The overrides require the code profile")
     if not re.fullmatch("[a-zA-Z0-9_-]+", args.tag):
         p.error("Invalid tag")
     lock = (bench.LAB / "lock").open("a")
@@ -160,11 +190,7 @@ def main():
         raise SystemExit("Lab busy")
     with (bench.LAB / (args.tag + ".jsonl")).open("x") as out:
         for profile in args.profiles:
-            cmd, env = bench.command(
-                "reference" if profile == "classic" else profile, kernels="loop"
-            )
-            if profile == "classic":
-                del cmd[cmd.index("-md") : cmd.index("--jinja")]
+            cmd, env = profile_command(profile, args.code_draft_opt, args.code_cost)
             if (
                 profile == "code"
                 and not (bench.LAB / "tiles/libggml-cuda.so.1").is_file()
@@ -176,6 +202,9 @@ def main():
                 bench.measure(proc, log, "warm", 24, 0, 1, False)
                 for name in [*PROMPTS, "slots"]:
                     row = generate(proc, log, name)
+                    if profile == "code":
+                        row["code_draft_opt"] = int(env["DRAFTOPT"])
+                        row["code_cost"] = env["SPARK_TREE_COST"]
                     if profile == "classic" and row["draft"]:
                         raise RuntimeError("unexpected draft")
                     if profile == "code" and not row["steps"]:
