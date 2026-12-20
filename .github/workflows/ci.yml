@@ -1,0 +1,31 @@
+name: CPU checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cpu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check shell scripts
+        run: shellcheck -- ./*.sh
+      - name: Run C++ and Python tests
+        run: |
+          python3 -m venv .lab/ci
+          source .lab/ci/bin/activate
+          python3 -m pip install -r requirements.txt
+          bash test.sh

@@ -100,7 +100,18 @@ class Experiments(unittest.TestCase):
             }
         )
         with (
-            patch("sys.argv", ["edit.py", "--reuse", "--ask-json", "bench.py", "Q"]),
+            patch(
+                "sys.argv",
+                [
+                    "edit.py",
+                    "--model",
+                    "auto",
+                    "--reuse",
+                    "--ask-json",
+                    "bench.py",
+                    "Q",
+                ],
+            ),
             patch("subprocess.check_output", return_value=fake) as call,
             patch("sys.stdout"),
             patch("sys.stderr"),
@@ -111,5 +122,6 @@ class Experiments(unittest.TestCase):
             body["messages"][0]["content"],
             prefix.content((bench.ROOT / "bench.py").read_text(), "Q"),
         )
+        self.assertEqual(body["model"], "auto")
         self.assertTrue(body["cache_prompt"])
         self.assertEqual(body["temperature"], 0)

@@ -4,3 +4,14 @@ __pycache__/
 *.log
 
 .ruff_cache/
+
+.env
+.env.*
+.venv/
+*.safetensors
+*.server
+*.pem
+*.key
+*.ggml
+*.bundle
+dist/

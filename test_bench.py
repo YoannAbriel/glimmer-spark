@@ -1,7 +1,67 @@
 import itertools
+import os
 import unittest
+from unittest.mock import MagicMock, patch
 
 import bench
+
+
+class BenchmarkIsolation(unittest.TestCase):
+    def test_local_http_never_uses_proxy_or_curlrc(self):
+        with (
+            patch.object(bench, "guard"),
+            patch.object(bench.subprocess, "Popen") as launch,
+            patch.object(bench.subprocess, "run") as health,
+            patch.object(bench, "shell") as props,
+        ):
+            launch.return_value.poll.return_value = None
+            health.return_value.returncode = 0
+            props.return_value = (
+                '{"total_slots":1,"default_generation_settings":{"n_ctx":65536}}'
+            )
+            log = MagicMock()
+            with bench.server(["server", "-c", "65536"], {}, log) as proc:
+                launch.side_effect = FileNotFoundError("stop before transfer")
+                with self.assertRaises(FileNotFoundError):
+                    bench.measure(proc, log, "warm", 1, 0, 42, False)
+            for args in [
+                health.call_args.args[0],
+                props.call_args.args,
+                launch.call_args.args[0],
+            ]:
+                with self.subTest(url=args[-1]):
+                    self.assertEqual(list(args[:4]), ["curl", "-q", "--noproxy", "*"])
+
+    @staticmethod
+    def cards(args, **kwargs):
+        if "--query-gpu=index,name,compute_cap" in args:
+            return "0, NVIDIA GB10, 12.1\n1, NVIDIA GeForce RTX 3090, 8.6"
+        readings = (
+            ["87", "11"] if "--query-gpu=utilization.gpu" in args else ["67", "42"]
+        )
+        for index in range(2):
+            if f"--id={index}" in args:
+                return readings[index]
+        return "\n".join(readings)
+
+    @patch.object(bench, "headroom", return_value=80)
+    @patch.object(bench, "busy", return_value=False)
+    def test_guard_checks_only_selected_gpu(self, _busy, _headroom):
+        with patch.object(bench.subprocess, "check_output", self.cards):
+            with patch.dict(os.environ, CUDA_VISIBLE_DEVICES="1"):
+                bench.guard(start=True)
+            with (
+                patch.dict(os.environ, CUDA_VISIBLE_DEVICES="0"),
+                self.assertRaisesRegex(SystemExit, "GPU in use"),
+            ):
+                bench.guard(start=True)
+
+    def test_temperature_comes_from_selected_gpu(self):
+        with (
+            patch.object(bench.subprocess, "check_output", self.cards),
+            patch.dict(os.environ, CUDA_VISIBLE_DEVICES="1"),
+        ):
+            self.assertEqual(bench.gpu_metric("temperature.gpu"), 42)
 
 
 class Plan(unittest.TestCase):
@@ -27,8 +87,6 @@ class Plan(unittest.TestCase):
             self.assertEqual(cmd[cmd.index(flag) + 1], "q8_0")
 
     def test_journal(self):
-        from unittest.mock import patch
-
         with patch.object(
             bench, "shell", return_value="slot launch_slot_: id  2 | task 0"
         ):
@@ -64,9 +122,6 @@ class Plan(unittest.TestCase):
             patch("test.py", "x = 1\n", data)
 
     def test_code(self):
-        import os
-        from unittest.mock import patch
-
         with patch.dict(os.environ, SPARK_COPY="4", SPARK_WIDTH="256", SPARK_TILE="7"):
             _, env = bench.command("spark")
             self.assertNotIn("SPARK_COPY", env)

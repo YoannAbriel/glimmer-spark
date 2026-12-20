@@ -14,6 +14,7 @@ import subprocess
 import sys
 import time
 
+import hardware
 from validate import validate
 
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -26,6 +27,7 @@ BASE = pathlib.Path(
 )
 PORT = 18042
 URL = f"http://127.0.0.1:{PORT}"
+LOCAL_CURL = ("curl", "-q", "--noproxy", "*")
 PROMPTS = {
     "warm": "Combien font 3 + 4 ?",
     "py": "Projet 1. Écris un script Python complet pour trier les fichiers par taille dans un dossier avec des tests unitaires et une introduction en français.",
@@ -210,6 +212,18 @@ def shell(*args):
     return subprocess.check_output(args, text=True, timeout=10).strip()
 
 
+def gpu_metric(field):
+    card = hardware.detect()
+    return int(
+        shell(
+            "nvidia-smi",
+            f"--id={card.index}",
+            f"--query-gpu={field}",
+            "--format=csv,noheader,nounits",
+        )
+    )
+
+
 def busy():
     lines = shell(
         "journalctl",
@@ -253,17 +267,7 @@ def headroom():
 def guard(start=False):
     if busy() or headroom() < (45 if start else 16):
         raise SystemExit("Stopped to protect the active service or memory headroom")
-    if (
-        start
-        and int(
-            shell(
-                "nvidia-smi",
-                "--query-gpu=utilization.gpu",
-                "--format=csv,noheader,nounits",
-            )
-        )
-        >= 18
-    ):
+    if start and gpu_metric("utilization.gpu") >= 18:
         raise SystemExit("GPU in use")
 
 
@@ -279,14 +283,14 @@ def server(args, env, log):
                 guard()
                 if (
                     subprocess.run(
-                        ["curl", "-fs", "--max-time", "1", URL + "/health"],
+                        [*LOCAL_CURL, "-fs", "--max-time", "1", URL + "/health"],
                         check=False,
                         stdout=subprocess.DEVNULL,
                     ).returncode
                     == 0
                 ):
                     pid = json.loads(
-                        shell("curl", "-fs", "--max-time", "3", URL + "/props")
+                        shell(*LOCAL_CURL, "-fs", "--max-time", "3", URL + "/props")
                     )
                     if pid["total_slots"] != 1 or pid["default_generation_settings"][
                         "n_ctx"
@@ -327,7 +331,7 @@ def measure(proc, log, task, count, temp, seed, require_tree):
     start = time.monotonic()
     with subprocess.Popen(
         [
-            "curl",
+            *LOCAL_CURL,
             "-fsS",
             "--max-time",
             "150",
@@ -482,13 +486,7 @@ def main():
                     mmap=opts.mmap or opts.pack,
                     packed=packs,
                     main_packed=target_packs,
-                    temperature_gpu=int(
-                        shell(
-                            "nvidia-smi",
-                            "--query-gpu=temperature.gpu",
-                            "--format=csv,noheader,nounits",
-                        )
-                    ),
+                    temperature_gpu=gpu_metric("temperature.gpu"),
                 )
                 with output.open("a") as dest:
                     print(json.dumps(result), file=dest)

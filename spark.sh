@@ -7,7 +7,7 @@ if [[ -r .lab/target && -z ${SPARK_SSH:-} ]]; then read -r SPARK_SSH < .lab/targ
 target=${SPARK_SSH:?Set SPARK_SSH to your SSH host}
 [[ $target != -* && $target != *" "* ]] || exit 2
 profile=${1:-spark}
-case "$profile" in code|code6|direct|spark|turbo|t8|t16|reference) ;; *) echo "Unknown profile" >&2; exit 2;; esac
+case "$profile" in auto|code|code6|direct|spark|turbo|t8|t16|reference) ;; *) echo "Unknown profile" >&2; exit 2;; esac
 if [[ $profile == direct ]]; then
     echo "Experimental direct answers. Plain text only, no tool calls. Check calculations." >&2
 fi
@@ -27,10 +27,15 @@ cleanup(){
 }
 trap cleanup EXIT
 trap 'exit 130' INT TERM
-ssh "${ssh_opts[@]}" "$target" "systemd-run --user --collect --unit=$unit --property=RuntimeMaxSec=14400 --property=NoNewPrivileges=yes --working-directory=\$HOME/glimmer-runtime/spark-lab python3 serve.py $profile --kernels loop --cost 0.01,0.10,0.10"
+if [[ $profile == auto ]]; then
+    command_line='bash glimmer.sh --alias glimmer'
+else
+    command_line="python3 serve.py $profile --kernels loop --cost 0.01,0.10,0.10"
+fi
+ssh "${ssh_opts[@]}" "$target" "systemd-run --user --collect --unit=$unit --property=RuntimeMaxSec=14400 --property=NoNewPrivileges=yes --working-directory=\$HOME/glimmer-runtime/spark-lab $command_line"
 sleep 2
-for i in {1..50}; do
-    if curl --noproxy '*' -fs --max-time 2 http://127.0.0.1:18042/health >/dev/null; then
+for i in {1..190}; do
+    if curl -q --noproxy '*' -fs --max-time 2 http://127.0.0.1:18042/health >/dev/null; then
         ssh "${ssh_opts[@]}" "$target" "systemctl --user is-active --quiet $unit.service"
         echo "Glimmer $profile  http://127.0.0.1:18042/v1   model=glimmer   Ctrl-C to stop"
         while sleep 30; do

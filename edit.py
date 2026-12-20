@@ -68,6 +68,11 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("path", type=pathlib.Path)
     p.add_argument("instruction")
+    p.add_argument(
+        "--model",
+        default="glimmer",
+        help="Use auto with ./glimmer.sh, or a configured model alias",
+    )
     p.add_argument("--max-tokens", type=int, default=8192)
     p.add_argument(
         "--reuse",
@@ -94,7 +99,7 @@ def main():
     if a.ask_json and not name.endswith(".py"):
         p.error("--ask-json needs a Python file")
     body = {
-        "model": "glimmer",
+        "model": a.model,
         "temperature": 0,
         "seed": 12345 if a.reuse or a.ask_json else 110,
         "max_tokens": a.max_tokens,

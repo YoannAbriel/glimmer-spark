@@ -58,7 +58,7 @@ Le trajet complet Mac vers Spark a aussi été vérifié avec `./spark.sh code6`
 
 ## Reproduire les essais sur le Spark
 
-Le test de lecture utilise la version de `bench.py` d’avant l’ajustement du contrôle de contexte pour Qwen. Utiliser un identifiant de sortie inédit à chaque lancement. Exécuter depuis le dépôt après la compilation de base. Les fichiers bruts restent dans `.lab`. Pour évaluer le code généré, relire les sorties et suivre la procédure isolée de [QUALITE.md](QUALITE.md).
+Le test de lecture prend comme donnée [la copie initiale de bench.py](fixtures/bench-initial.py), antérieure à l’ajustement du contrôle de contexte pour Qwen. Elle sert uniquement de texte à analyser et se trouve dans le dépôt pour reproduire le test sans historique Git. Utiliser un identifiant de sortie inédit à chaque lancement. Exécuter depuis le dépôt après la compilation de base. Les fichiers bruts restent dans `.lab`. Pour évaluer le code généré, relire les sorties et suivre la procédure isolée de [QUALITE.md](QUALITE.md).
 
 ```bash
 python3 build_pilot.py
@@ -66,8 +66,7 @@ python3 build_tiles.py --warps 6
 python3 quality.py reference_locale code
 python3 pilot.py six_local quality --cuda warp6
 python3 pilot.py direct_local quality --direct --text-only
-git show 14a719b:bench.py > .lab/bench-initial.py
-python3 prefix.py lecture_locale --fixture .lab/bench-initial.py
+python3 prefix.py lecture_locale --fixture fixtures/bench-initial.py
 python3 prefix.py retouches_locales --edits --reverse
 ```
 
