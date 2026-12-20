@@ -38,7 +38,45 @@ PROMPTS = {
     "leap": "Python only. Give exactly one function def leap(year): that returns a boolean for a Gregorian leap year. Use a single return expression with %, comparisons, and/or. No comments or explanation.",
     "check": "Réponds juste par un tableau JSON avec les carrés des entiers de 1 à 10, sans explication ni balises.",
 }
+EDITS = {
+    "report": (
+        "report.py",
+        [
+            ("decode tok/s", "throughput (tokens/s)"),
+            ("avg rows", "mean rows per step"),
+            ("1000 * elapsed", "1000.0 * elapsed"),
+        ],
+    ),
+    "edit": (
+        "validate.py",
+        [
+            ("depth > 20", "depth > 32"),
+            ("unsupported syntax", "unsupported expression"),
+            ("range(1600, 2401)", "range(1584, 2501)"),
+        ],
+    ),
+    "cpp": ("budget.hpp", [("x > 5", "x > 4"), ("n-4", "n-3")]),
+}
+EXPECTED = {}
+for key, (filename, edits) in EDITS.items():
+    source = (ROOT / filename).read_text()
+    PROMPTS[key] = (
+        "Apply the following literal replacements in "
+        + filename
+        + ". Output the entire updated file, preserving every other character including whitespace and comments. No explanation.\n"
+        + "\n".join(f"Replace `{a}` with `{b}`." for a, b in edits)
+        + "\n\n```\n"
+        + source
+        + "```"
+    )
+    for a, b in edits:
+        assert source.count(a) == 1
+        source = source.replace(a, b)
+    EXPECTED[key] = source.strip()
+
 SUITES = {
+    "edit": [("edit", 1800, 0, 110)],
+    "edits": [("edit", 1800, 0, 110), ("cpp", 1400, 0, 111)],
     "qa": [("clamp", 384, 0, 34), ("leap", 512, 0, 35), ("check", 384, 0, 36)],
     "diagnose": [("py", 160, 0, 123)],
     "smoke": [("py", 96, 0, 121), ("ts", 96, 0.8, 122)],
@@ -52,6 +90,12 @@ SUITES = {
     ],
     "long": [("rust", 1024, 0, 223), ("diff", 1024, 0.8, 225)],
 }
+SUITES["work"] = [
+    *SUITES["confirm"],
+    *SUITES["edits"],
+    ("report", 1600, 0, 112),
+    *SUITES["qa"][:2],
+]
 # max draft depth, maximum tree rows (root included), growth option
 PRESETS = {
     "reference": (7, 0, None),
@@ -62,6 +106,7 @@ PRESETS = {
     "t24": (15, 24, None),
     "turbo": (15, 32, None),
     "spark": (15, 32, "0.18,0.10,0.09"),
+    "code": (15, 32, "0.01,0.10,0.10"),
 }
 
 
@@ -107,6 +152,9 @@ def command(
         )
         if policy:
             env["SPARK_TREE_COST"] = cost or policy
+    if profile == "code":
+        env.update(SPARK_TILE="1", SPARK_COPY="12", SPARK_WIDTH="128", SPARK_RESUME="1")
+        env["LD_LIBRARY_PATH"] = str(LAB / "tiles") + ":" + env["LD_LIBRARY_PATH"]
     if trace:
         env["SPARK_TRACE"] = "1"
     args = [
@@ -270,7 +318,7 @@ def measure(proc, log, task, count, temp, seed, require_tree):
         "seed": seed,
         "cache_prompt": False,
         "reasoning_effort": "low",
-        "ignore_eos": task not in ("check", "clamp", "leap"),
+        "ignore_eos": task not in ("check", "clamp", "leap", *EDITS),
     }
     if task == "check":
         body["response_format"] = {
@@ -330,6 +378,19 @@ def measure(proc, log, task, count, temp, seed, require_tree):
             or msg["choices"][0]["finish_reason"] != "stop"
         ):
             raise RuntimeError("incorrect JSON answer")
+    elif task in EDITS:
+        code = re.sub(r"^\x60\x60\x60[^\n]*\n|\n\x60\x60\x60$", "", text.strip())
+        passed = msg["choices"][0]["finish_reason"] == "stop" and code == EXPECTED[task]
+        if not passed:
+            import difflib
+
+            print(
+                "\n".join(
+                    difflib.unified_diff(
+                        EXPECTED[task].splitlines(), code.splitlines(), n=1
+                    )
+                )[:550]
+            )
     elif n != count:
         raise RuntimeError(f"expected {count} tokens, got {n}")
     return {
@@ -344,6 +405,7 @@ def measure(proc, log, task, count, temp, seed, require_tree):
         "draft": t.get("draft_n"),
         "accepted": t.get("draft_n_accepted"),
         "rows": rows,
+        "copies": chunk.count("[spark-copy]"),
         "passed": passed,
         "chars": len(text),
         "sha": hashlib.sha256(text.encode()).hexdigest()[:16],
@@ -389,6 +451,8 @@ def main():
             mmap=opts.mmap,
             pack=opts.pack,
         )
+        if profile == "code" and not (LAB / "tiles/libggml-cuda.so.1").is_file():
+            raise SystemExit("Missing CUDA overlay. Run build.sh")
         log = LAB / f"{opts.tag}-{i}-{profile}.server"
         print(time.strftime("%T"), "start", target, profile, flush=True)
         with server(cmd, env, log) as proc:
@@ -409,6 +473,10 @@ def main():
                     profile=profile,
                     order=i,
                     kv=opts.kv,
+                    copy_threshold=env.get("SPARK_COPY"),
+                    copy_width=env.get("SPARK_WIDTH"),
+                    resume=env.get("SPARK_RESUME"),
+                    tile=env.get("SPARK_TILE"),
                     cost=env.get("SPARK_TREE_COST"),
                     tag=opts.tag,
                     kernels=opts.kernels,

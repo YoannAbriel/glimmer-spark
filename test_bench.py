@@ -15,7 +15,7 @@ class Plan(unittest.TestCase):
             self.assertEqual(args["-c"], "65536")
             self.assertTrue(args["-m"].endswith("/fast.gguf"))
             self.assertIn("--offline", cmd)
-            self.assertEqual("SPARK_TREE_COST" in env, name == "spark")
+            self.assertEqual("SPARK_TREE_COST" in env, name in ("spark", "code"))
             self.assertEqual(int(env.get("SPEC_TREE_N", "0")), bench.PRESETS[name][1])
 
     def test_control_requires_opt_in(self):
@@ -48,6 +48,35 @@ class Plan(unittest.TestCase):
         self.assertNotIn("SPARK_IGPU_PACK", env)
         self.assertNotIn("--load-mode", default)
         self.assertEqual(env["SMALLOPS"], "0")
+
+    def test_proposal(self):
+        from edit import patch
+
+        data = {
+            "finish_reason": "stop",
+            "message": {"content": "```python\nx = 2\n```"},
+        }
+        self.assertIn("-x = 1\n+x = 2\n", patch("test.py", "x = 1\n", data))
+        with self.assertRaises(ValueError):
+            patch("test.py", "x = 1\n", dict(data, finish_reason="length"))
+        data["message"]["content"] = "```python\nx = \n```"
+        with self.assertRaises(SyntaxError):
+            patch("test.py", "x = 1\n", data)
+
+    def test_code(self):
+        import os
+        from unittest.mock import patch
+
+        with patch.dict(os.environ, SPARK_COPY="4", SPARK_WIDTH="256", SPARK_TILE="7"):
+            _, env = bench.command("spark")
+            self.assertNotIn("SPARK_COPY", env)
+            self.assertNotIn("SPARK_TILE", env)
+            _, env = bench.command("code")
+            self.assertEqual(env["SPARK_TILE"], "1")
+            self.assertIn("SPARK_WIDTH", env)
+            self.assertTrue(
+                env["LD_LIBRARY_PATH"].startswith(str(bench.LAB / "tiles") + ":")
+            )
 
     def test_checker(self):
         self.assertEqual(

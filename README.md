@@ -14,7 +14,7 @@ Sans `SPARK_TREE_COST`, les seuils de Glimmer Turbo restent actifs. Avec `SPARK_
 
 ```bash
 cd ~/work/glimmer-spark
-./spark.sh
+./spark.sh code
 ```
 
 Dans un autre terminal ou un éditeur compatible OpenAI, utiliser `http://127.0.0.1:18042/v1` et le nom `glimmer`. Le serveur de laboratoire est réservé au texte et à une seule requête. Son contexte est de 65 536 tokens, entrée et sortie comprises. Le service habituel avec vision et 32 emplacements reste séparé sur 8040. Le tunnel écoute sur la boucle locale. Aucune clé n’est configurée. Fermer le lanceur avec Ctrl+C pour arrêter son unité temporaire. La durée maximale est de quatre heures.
@@ -27,13 +27,32 @@ curl -fsS http://127.0.0.1:18042/v1/chat/completions \
   -d '{"model":"glimmer","messages":[{"role":"user","content":"Écris une fonction Python de recherche binaire et ses tests."}],"temperature":0,"reasoning_effort":"low","max_tokens":1024}'
 ```
 
-Comparer les modes en relançant avec `./spark.sh reference`, `./spark.sh turbo` ou `./spark.sh spark`. Les profils utilisent le même modèle principal Uncensored. L’expérience ne bascule pas automatiquement vers le serveur multi-utilisateur quand une seconde requête arrive.
+Le mode `code` est le nouveau profil pour les retouches. Sans argument, le lanceur conserve le profil `spark` précédent. Comparer les modes en relançant avec `./spark.sh reference`, `./spark.sh turbo` ou `./spark.sh spark`. Les profils utilisent le même modèle principal Uncensored. L’expérience ne bascule pas automatiquement vers le serveur multi-utilisateur quand une seconde requête arrive.
+
+## Corriger un fichier en local
+
+Démarrer `./spark.sh code` depuis le dépôt sur le Mac. Dans un autre terminal, se placer à la racine du projet à modifier. La commande suivante produit un diff à relire. Elle n’écrit pas dans le fichier et ne lance pas le code généré.
+
+```bash
+python3 ~/work/glimmer-spark/edit.py chemin/fichier.py "Traite aussi le cas où la liste est vide" > proposition.diff
+git apply --check proposition.diff
+```
+
+Le fichier choisi est envoyé au serveur de laboratoire par le tunnel. L’outil attend un fichier texte UTF-8 avec fins de ligne LF et saut de ligne final, situé sous le dossier courant. Le modèle doit renvoyer une version complète dans un bloc de code. L’outil refuse une réponse tronquée, une syntaxe Python invalide ou un fichier modifié pendant la requête. Vérifier le diff et les tests du projet. La validation de syntaxe et `git apply --check` ne valident pas le comportement.
+
+### Comment fonctionne le profil code
+
+- Le moteur cherche une séquence d’au moins douze tokens identiques déjà présente dans l’entrée. Il propose alors jusqu’à 127 tokens de la suite du texte en une fois. Ces propositions fixes ne demandent aucun tirage au modèle auxiliaire.
+- Glimmer calcule toutes les positions et choisit les tokens dans l’ordre. Dès la première divergence, il rejette la fin du bloc. Après un long passage accepté, le moteur tente une fois de reprendre au même décalage dans le fichier, ce qui aide quand un mot est remplacé par un autre. Sans correspondance exploitable, l’arbre adaptatif reprend.
+- `copy.hpp` limite les propositions à la place disponible dans le contexte, dans la réponse et dans le lot réservé. Les positions au-delà de 64 utilisent le calcul de masque général du moteur. Le curseur est réinitialisé pour chaque requête.
+- `build_tiles.py` recompile un seul fichier CUDA à partir des commandes Ninja du moteur isolé. Une seconde bibliothèque locale traite par blocs de 16 lignes certaines projections descendantes Q4_K de dimension interne 19 968 au lieu de 32. Ce changement peut affecter les arrondis, donc le texte généré. Les poids restent intacts. Le profil `spark` garde les noyaux précédents.
+- La vitesse sur un fichier presque inchangé dépend du taux de réutilisation. Les fichiers très différents, les petites réponses et les tâches de conception ne bénéficient pas du même raccourci. Mesurer aussi le temps de lecture du prompt.
 
 ## Reproduire les essais sur le Spark
 
 Le dossier de travail sur la machine est `~/glimmer-runtime/spark-lab`. Le dépôt Git local est sur le Mac. Lancer les commandes sur le Spark via des tâches utilisateur détachées. Une seule tâche de mesure à la fois.
 
-Cette expérience utilise les outils suivants sur le Spark avec un GB10 sous Linux ARM64, CUDA 13 avec nvcc, GCC, Ninja, CMake, Git, Python 3.10 ou plus récent, curl et les utilitaires système Ubuntu. La compilation cible sm_121. Les deux sources sont verrouillées dans `build.sh`. La modification locale s’applique dans `.lab/engine` seulement.
+Cette expérience utilise les outils suivants sur le Spark avec un GB10 sous Linux ARM64, CUDA 13 avec nvcc, GCC, Ninja, CMake, Git, Python 3.10 ou plus récent, curl et les utilitaires système Ubuntu. La compilation cible sm_121. Elle crée aussi la variante CUDA dans `.lab/tiles`. Les deux sources sont verrouillées dans `build.sh`. La modification locale s’applique dans `.lab/engine` seulement.
 
 ```bash
 cd ~/glimmer-runtime/spark-lab
@@ -45,7 +64,9 @@ Après compilation, choisir une opération à la fois. Les tests logiques seuls 
 
 ```bash
 systemd-run --user --collect --unit=spark-test --working-directory="$PWD" bash test.sh
+systemd-run --user --collect --unit=spark-work --working-directory="$PWD" python3 -u bench.py --tag mesures --suite work --kernels loop --cost 0.01,0.10,0.10 spark code
 systemd-run --user --collect --unit=spark-compare --working-directory="$PWD" python3 -u bench.py --suite screen --tag essai reference t8 t16 turbo spark
+systemd-run --user --collect --unit=spark-long --working-directory="$PWD" python3 -u bench.py --tag longues --suite long --kernels loop --cost 0.01,0.10,0.10 code spark
 python3 report.py .lab/essai.jsonl
 ```
 
@@ -67,4 +88,4 @@ Les contrôles de charge reposent sur systemd utilisateur, journalctl, la mémoi
 
 ## Provenance
 
-Dépendances externes sous licence MIT, récupérées séparément et conservées avec leurs notices. [Glimmer Turbo](https://github.com/NevermindNilas/glimmer-turbo/tree/3e5dfe8808c09177b22c5d15e392531f2af3c576) fournit l’arbre, l’échantillonnage et les noyaux CUDA. [llama.cpp](https://github.com/ggml-org/llama.cpp/tree/e922afc6eaafefa3aafe1ef5a806643171b46841) fournit le moteur. Les modifications locales portent sur le choix de largeur, la détection du GPU intégré, l’instrumentation et les tests. Ce projet ne revendique pas les implémentations amont. Les résultats publiés pour une RTX 3090 ne s’appliquent pas directement au GB10.
+Dépendances externes sous licence MIT, récupérées séparément et conservées avec leurs notices. [Glimmer Turbo](https://github.com/NevermindNilas/glimmer-turbo/tree/3e5dfe8808c09177b22c5d15e392531f2af3c576) fournit l’arbre, l’échantillonnage et les noyaux CUDA. [llama.cpp](https://github.com/ggml-org/llama.cpp/tree/e922afc6eaafefa3aafe1ef5a806643171b46841) fournit le moteur. Les modifications locales portent sur le choix de largeur, les passages repris du contexte, la géométrie des blocs CUDA, la détection du GPU intégré, l’instrumentation et les tests. Ce projet ne revendique pas les implémentations amont. Les résultats publiés pour une RTX 3090 ne s’appliquent pas directement au GB10.

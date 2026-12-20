@@ -27,6 +27,8 @@ def main():
     args, env = command(
         a.profile, a.official, a.kv, a.cost, trace=False, kernels=a.kernels, pack=a.pack
     )
+    if a.profile == "code" and not (LAB / "tiles/libggml-cuda.so.1").is_file():
+        raise SystemExit("Missing CUDA overlay. Run build.sh")
     args.extend(["--sleep-idle-seconds", "180"])
     os.chdir(LAB)
     os.execve(args[0], args, env)

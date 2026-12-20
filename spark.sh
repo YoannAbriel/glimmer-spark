@@ -7,7 +7,7 @@ if [[ -r .lab/target && -z ${SPARK_SSH:-} ]]; then read -r SPARK_SSH < .lab/targ
 target=${SPARK_SSH:?Set SPARK_SSH to your SSH host}
 [[ $target != -* && $target != *" "* ]] || exit 2
 profile=${1:-spark}
-case "$profile" in spark|turbo|t8|t16|reference) ;; *) echo "Unknown profile" >&2; exit 2;; esac
+case "$profile" in code|spark|turbo|t8|t16|reference) ;; *) echo "Unknown profile" >&2; exit 2;; esac
 umask 077
 mkdir -p "$HOME/.ssh/cm"
 mux="$HOME/.ssh/cm/spark-llm-%C"

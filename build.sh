@@ -28,4 +28,5 @@ test "$(cat engine/.turbo-version)" = "$sha"
 python3 ../adapt.py
 cmake -S engine -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=121 -DCMAKE_CUDA_COMPILER="$(command -v nvcc)" -DLLAMA_BUILD_TESTS=ON -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=ON -DLLAMA_BUILD_UI=OFF
 cmake --build build -j "${JOBS:-10}" --target llama-server
+python3 ../build_tiles.py
 build/bin/llama-server --version
