@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="634" viewBox="0 0 1200 634" role="img" aria-labelledby="title desc">
+<title id="title">Decode rate and end-to-end time</title>
+<desc id="desc">code6 finished in 70.96 s and code in 73 s. The checks cover multiple cases per task.</desc>
+<defs></defs>
+<rect x="0" y="0" width="1200" height="634" rx="18" fill="#F3F7FE"/>
+<text x="44" y="62" fill="#10284B" font-size="40" font-weight="700" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="-1.1">How much time does faster decoding save?</text>
+<text x="46" y="103" fill="#476083" font-size="24" font-weight="400" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">GB10   /   Glimmer Q4   /   6 tasks at temperature zero   /   1 request at a time</text>
+<rect x="44" y="137" width="1112" height="305" rx="16" fill="white"/>
+<text x="68" y="186" fill="#476083" font-size="23" font-weight="700" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">Profile</text>
+<text x="244" y="186" fill="#476083" font-size="23" font-weight="700" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">Decode rate · tok/s ↑</text>
+<text x="604" y="186" fill="#476083" font-size="23" font-weight="700" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">Total time · s ↓</text>
+<text x="967" y="186" fill="#476083" font-size="23" font-weight="700" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">Checks</text>
+<text x="68" y="250" fill="#58729B" font-size="27" font-weight="700" text-anchor="start" font-family="ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace" letter-spacing="0">code</text>
+<rect x="244" y="229" width="210" height="24" rx="5" fill="#EFF4FC"/>
+<rect x="244" y="229" width="143.29" height="24" rx="5" fill="#58729B"/>
+<text x="540" y="250" fill="#132C52" font-size="24" font-weight="700" text-anchor="end" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">61.41</text>
+<rect x="604" y="229" width="210" height="24" rx="5" fill="#EFF4FC"/>
+<rect x="604" y="229" width="191.625" height="24" rx="5" fill="#58729B"/>
+<text x="900" y="250" fill="#132C52" font-size="24" font-weight="700" text-anchor="end" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">73.00</text>
+<text x="967" y="250" fill="#007867" font-size="23" font-weight="700" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">1,015 / 1,015</text>
+<text x="68" y="326" fill="#244BD3" font-size="27" font-weight="700" text-anchor="start" font-family="ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace" letter-spacing="0">code6</text>
+<rect x="244" y="305" width="210" height="24" rx="5" fill="#EFF4FC"/>
+<rect x="244" y="305" width="168.88666666666666" height="24" rx="5" fill="#244BD3"/>
+<text x="540" y="326" fill="#132C52" font-size="24" font-weight="700" text-anchor="end" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">72.38</text>
+<rect x="604" y="305" width="210" height="24" rx="5" fill="#EFF4FC"/>
+<rect x="604" y="305" width="186.26999999999998" height="24" rx="5" fill="#244BD3"/>
+<text x="900" y="326" fill="#132C52" font-size="24" font-weight="700" text-anchor="end" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">70.96</text>
+<text x="967" y="326" fill="#007867" font-size="23" font-weight="700" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">1,015 / 1,015</text>
+<text x="68" y="402" fill="#AA431A" font-size="27" font-weight="700" text-anchor="start" font-family="ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace" letter-spacing="0">direct</text>
+<rect x="244" y="381" width="210" height="24" rx="5" fill="#EFF4FC"/>
+<rect x="244" y="381" width="199.92000000000004" height="24" rx="5" fill="#AA431A"/>
+<text x="540" y="402" fill="#132C52" font-size="24" font-weight="700" text-anchor="end" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">85.68</text>
+<rect x="604" y="381" width="210" height="24" rx="5" fill="#EFF4FC"/>
+<rect x="604" y="381" width="51.10875" height="24" rx="5" fill="#AA431A"/>
+<text x="900" y="402" fill="#132C52" font-size="24" font-weight="700" text-anchor="end" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">19.47</text>
+<text x="967" y="402" fill="#AA431A" font-size="23" font-weight="700" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">1,014 / 1,015</text>
+<rect x="44" y="464" width="1112" height="79" rx="14" fill="#10284B"/>
+<text x="70" y="513" fill="#69F2D2" font-size="26" font-weight="700" text-anchor="start" font-family="ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace" letter-spacing="0">code6</text>
+<text x="189" y="513" fill="white" font-size="26" font-weight="700" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">+17.9% tok/s</text>
+<text x="458" y="513" fill="white" font-size="26" font-weight="500" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">611 more tokens</text>
+<text x="771" y="513" fill="#69F2D2" font-size="26" font-weight="700" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">2.8% less time</text>
+<text x="46" y="595" fill="#AA431A" font-size="24" font-weight="600" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">The direct profile got the median wrong (26 instead of 24.5). Auto routing excludes it.</text></svg>

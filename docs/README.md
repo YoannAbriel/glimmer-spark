@@ -1,57 +1,57 @@
-# Du token à la réponse
+# From tokens to responses
 
-[Retour à l’installation](../README.md) · [Guide PDF](guide.pdf) · [Simulateur](explorer.html) · [Données des essais](../results/)
+[Installation](../README.md) · [PDF guide](guide.pdf) · [Offline simulator](explorer.html) · [Benchmark data](../results/)
 
-Pour essayer les exemples, téléchargez `explorer.html` et ouvrez-le dans votre navigateur. Ce fichier contient tout le simulateur. Il fonctionne hors ligne sans serveur, modèle ni GPU. Depuis la racine du projet sur macOS, utilisez `open docs/explorer.html`.
+Download `explorer.html` and open it in a browser. The file runs on its own, without a network connection, server, model or GPU. On macOS, run `open docs/explorer.html` from the project root.
 
-## 1. Que représentent 202 tokens par seconde ?
+## 1. What does 202 tokens per second mean?
 
-![Six étapes de génération ordinaires donnent six tokens par réponse. Quatre réponses cumulent vingt-quatre tokens.](parallel.svg)
+![Six ordinary decoding steps produce six tokens per response. Four responses add up to 24 tokens.](parallel.svg)
 
-Un token est un fragment de texte. En décodage ordinaire, le modèle s’appuie sur les tokens précédents pour produire le suivant. Le GPU peut traiter plusieurs suites à la fois et partager une partie des lectures des poids. Chaque suite conserve son propre historique.
+A token is a piece of text. In ordinary decoding, the model uses previous tokens to predict the next one. The GPU can process several sequences together and share some of the work of reading the weights. Each sequence still has its own history.
 
-Supposons que le débit reste constant, avec 32 réponses actives pendant toute la mesure et un partage égal. Voici le temps de décodage d’une réponse de 1 000 tokens.
+Suppose the rate stays constant and 32 responses share the available throughput equally throughout the run. How long does it take to generate 1,000 tokens in one response?
 
-| Scénario illustratif | Débit cumulé | Débit par réponse | Temps par réponse |
+| Example | Combined throughput | Per response | Time for 1,000 tokens per response |
 |---|---:|---:|---:|
-| Une demande isolée | 30 tok/s | 30 tok/s | 33,33 s |
-| 32 demandes | 202 tok/s | 6,31 tok/s | 158,42 s |
+| One request | 30 tok/s | 30 tok/s | 33.33 s |
+| 32 requests | 202 tok/s | 6.31 tok/s | 158.42 s |
 
-Le calcul utilise les valeurs avant arrondi. Les durées excluent la lecture de l’entrée et l’attente avant traitement. Le débit cumulé réel dépend de la charge. Pour le développement, chronométrez aussi le temps jusqu’au premier token et jusqu’au passage des tests.
+These calculations use unrounded rates. They exclude prompt processing and any wait before processing begins. Actual throughput depends on the workload. For development, also measure time to first token and time until the tests pass.
 
-## 2. Comment accélérer un seul texte ?
+## 2. How can one response run faster?
 
-![Après return, l’auxiliaire propose plusieurs suites. Le modèle principal valide x + 1 et rejette les autres branches.](speculation.svg)
+![After return, the draft model proposes several possible continuations. The target model accepts x + 1 and rejects the other branches.](speculation.svg)
 
-**Anticiper la suite.** Avec Glimmer et DFlash-2, un petit modèle propose plusieurs fragments. Le modèle principal peut en valider plusieurs en un passage. Quand les propositions sont mauvaises, le travail de l’auxiliaire peut coûter plus cher que le temps gagné.
+**Predict the next few tokens.** With Glimmer and DFlash-2, a small draft model proposes continuations. The target model can accept several tokens in one pass. If predictions are poor, drafting and verification can cost more time than they save.
 
-**Conserver le code intact.** Quand le modèle réécrit un fichier en modifiant quelques lignes, le moteur peut retrouver les passages inchangés dans le texte fourni et les vérifier en bloc. Le [laboratoire](../LAB.md) décrit la sélection des branches et les [essais de retouche](../RESULTATS.md) mesurent le temps gagné.
+**Reuse unchanged code.** When rewriting a file with only a few lines changed, the engine can find the same passages in the input and verify them in blocks. The [lab guide](../LAB.md) explains how the engine selects branches. The [editing benchmarks](../RESULTS.md) measure the time saved.
 
-**Éviter de relire le début.** Lors de plusieurs demandes sur le même fichier, `edit.py --reuse` place la partie stable en tête. Si le moteur a encore ce préfixe en cache, il peut éviter une partie du calcul d’entrée. Le fichier voyage toujours en entier. Sur [quatre lectures consécutives](../HEURE.md), le temps cumulé est passé de 23,84 à 11,80 secondes.
+**Reuse the start of the prompt.** When asking several questions about one file, `edit.py --reuse` puts the stable portion first. If the engine still has that prefix cached, it can skip some input processing. The client still sends the entire file. Across [four successive questions](../TUNING.md), total time fell from 23.84 to 11.80 seconds in one trial.
 
-## 3. Où va la demande suivante ?
+## 3. Where does the next request go?
 
-![Le routeur donne la première place à code6 puis les trois autres à batch. Il refuse une nouvelle demande tant que les quatre restent actives.](route.svg)
+![The router sends one request to code6 and three to batch. It rejects new requests while all four slots are busy.](route.svg)
 
-Dans **Routage**, partez de l’exemple à quatre places. Ajoutez une demande pour remplir le moteur `batch`. Ajoutez-en une autre pour observer le refus HTTP 429. Cliquez sur la requête numéro 1 puis envoyez une nouvelle demande. Elle revient sur `code6`.
+In the simulator’s **Routing** tab, start with the four-slot example. Add one request to fill `batch`. Add another to trigger HTTP 429. Click request #1 and send a new request. It goes to `code6` again.
 
-Sélectionnez **Autre GGUF** puis **Générer du texte** et **Modifier un fichier**. Le premier choix passe par `plain` et la retouche reconnue par `lookup`. Avec une seule place, seul `lookup` est chargé pour ce modèle.
+Choose **Other GGUF**, then **Generate text** and **Edit a file**. The first request goes to `plain` and the recognized edit goes to `lookup`. With a single slot, only `lookup` loads for this model.
 
-Avec 32 places et Glimmer, le [test sur le Spark](../VALIDATION.md) a vérifié 32 réponses courtes, dont une sur `code6` et 31 sur `batch`. Il vérifie que les réponses arrivent et sont correctes sur cet exercice. Le débit soutenu de 32 agents de développement reste à mesurer.
+The [32-slot Glimmer test on the Spark](../VALIDATION.md) checked 32 short answers, one on `code6` and 31 on `batch`. All were correct on that exercise. Sustained throughput for 32 coding agents remains unmeasured.
 
-## 4. Quel est le bon indicateur pour le code ?
+## 4. What should you measure for coding tasks?
 
-![Le modèle seul termine les six tâches en 352,21 s, DFlash classique en 95,86 s et le profil code en 72,88 s.](classique.svg)
+![The same six tasks took 352.21 s with the model alone, 95.86 s with standard DFlash and 72.88 s with the code profile.](baseline.svg)
 
-La [première comparaison](../QUALITE.md) mesure les six mêmes demandes à température zéro. Les profils passent les mêmes contrôles automatiques. Seules deux réponses sont identiques entre les trois profils. Ouvrez [la comparaison HTML](../results/comparison.html) localement pour lire les solutions côte à côte.
+The [initial comparison](../QUALITY.md) used the same six prompts at temperature zero. All profiles passed the same automated checks. Only two answers were identical across all three profiles. Open the [HTML comparison](../results/comparison.html) locally to review the solutions side by side.
 
-![Dans une autre série, code6 génère plus vite et produit plus de tokens. Le profil direct rate le calcul de la médiane.](mesures.svg)
+![In a separate run, code6 generated tokens faster but produced more of them. The direct profile got the median wrong.](tuning.svg)
 
-Dans la [série de réglage](../HEURE.md), `code6` génère 4 901 tokens contre 4 290 pour `code`. Le débit augmente de 17,9 % mais les six réponses arrivent seulement 2,8 % plus vite. Le profil `direct` change la façon de répondre et donne 26 au lieu de 24,5 pour la médiane. Il reste exclu du routage automatique.
+In the [tuning runs](../TUNING.md), `code6` generated 4,901 tokens against 4,290 for `code`. The decode rate rose by 17.9%, while the time for all six responses fell by 2.8%. The `direct` profile changes how the model answers. It returned 26 instead of 24.5 for the median. The automatic router excludes it.
 
-Les graphiques utilisent les six premières réponses de chaque série, sans la répétition de contrôle. Le débit divise le nombre total de tokens par le temps de décodage cumulé. La durée additionne les temps HTTP hors chargement du modèle. Les 1 015 contrôles concernent cinq exercices. La revue écrite fait l’objet d’une lecture séparée.
+The charts use the first six responses from each run, excluding the repeated control task. Decode rate is total generated tokens divided by total decoding time. Elapsed time adds up HTTP request durations and excludes model loading. The 1,015 automated checks cover five tasks. The written review was assessed separately.
 
-| Graphique | Réponses | Contrôles | Identifiants dans l’ordre du graphique |
+| Chart | Responses | Checks | Run identifiers in chart order |
 |---|---|---|---|
-| Modèle seul et variantes | [quality.jsonl](../results/quality.jsonl) | [scores.jsonl](../results/scores.jsonl) | `classic`, `reference`, `code` |
-| Réglages | [hour-quality.jsonl](../results/hour-quality.jsonl) | [hour-scores.jsonl](../results/hour-scores.jsonl) | `ha0`, `hw6`, `hf0` et suffixe `scores` pour les contrôles |
+| Baseline and variants | [quality.jsonl](../results/quality.jsonl) | [scores.jsonl](../results/scores.jsonl) | `classic`, `reference`, `code` |
+| Tuning | [hour-quality.jsonl](../results/hour-quality.jsonl) | [hour-scores.jsonl](../results/hour-scores.jsonl) | `ha0`, `hw6`, `hf0`, with the suffix `scores` for checks |

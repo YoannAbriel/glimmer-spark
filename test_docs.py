@@ -16,7 +16,7 @@ def six_tasks(filename, key, value):
 
 
 def decimal(value):
-    return f"{value:.2f}".replace(".", ",")
+    return f"{value:.2f}"
 
 
 class Diagrams(unittest.TestCase):
@@ -36,8 +36,8 @@ class Diagrams(unittest.TestCase):
 
     def test_measured_labels(self):
         cases = [
-            ("classique.svg", "", "profile", ["classic", "reference", "code"]),
-            ("mesures.svg", "hour-", "tag", ["ha0", "hw6", "hf0"]),
+            ("baseline.svg", "", "profile", ["classic", "reference", "code"]),
+            ("tuning.svg", "hour-", "tag", ["ha0", "hw6", "hf0"]),
         ]
         for filename, prefix, key, runs in cases:
             labels = [t.text for t in ET.parse(DOCS / filename).iterfind(".//{*}text")]
@@ -57,8 +57,7 @@ class Diagrams(unittest.TestCase):
                     if prefix:
                         self.assertIn(decimal(seconds), labels)
                         self.assertIn(decimal(tokens / decoding), labels)
-                        count = f"{passed:,}".replace(",", " ")
-                        self.assertIn(f"{count} / 1 015", labels)
+                        self.assertIn(f"{passed:,} / 1,015", labels)
                     else:
                         self.assertIn(decimal(seconds) + " s", labels)
                         self.assertIn(decimal(tokens / decoding) + " tok/s", labels)

@@ -2,9 +2,9 @@
 
 Run a text GGUF on an NVIDIA DGX Spark and share a local Chat Completions endpoint between an editor and coding agents. The tested platform is Linux ARM64, GB10 and CUDA 13. Other NVIDIA GPUs are experimental.
 
-[French guide](README.md) · [Test results](VALIDATION.md) · [License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+[Full guide](README.md) · [Test results](VALIDATION.md) · [License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
-![With four free slots, code6 takes the first request and batch takes the next three. A fifth gets HTTP 429 if all four are still active.](docs/route.en.svg)
+![With four free slots, code6 takes the first request and batch takes the next three. A fifth gets HTTP 429 if all four are still active.](docs/route.svg)
 
 ## Build
 
@@ -34,9 +34,9 @@ Use on a trusted machine only. The gateway and engines bind to loopback without 
 
 ## Reading performance numbers
 
-![One stream generates six tokens in six steps. Four parallel streams produce twenty-four in total, still six per stream.](docs/parallel.en.svg)
+![One stream generates six tokens in six steps. Four parallel streams produce twenty-four in total, still six per stream.](docs/parallel.svg)
 
-Aggregate throughput counts tokens from all active responses. For example, 202 tokens/s shared equally by 32 continuously active agents means about 6.31 tokens/s per agent. This calculation illustrates the difference between aggregate and individual rates. The [32-slot smoke test](VALIDATION.md) checked short answers only. For single-request measurements, see the [temperature-zero comparison](QUALITE.md) and the [tuning report](HEURE.md).
+Aggregate throughput counts tokens from all active responses. For example, 202 tokens/s shared equally by 32 continuously active agents means about 6.31 tokens/s per agent. This calculation illustrates the difference between aggregate and individual rates. The [32-slot smoke test](VALIDATION.md) checked short answers only. For single-request measurements, see the [temperature-zero comparison](QUALITY.md) and the [tuning report](TUNING.md).
 
 ## License
 

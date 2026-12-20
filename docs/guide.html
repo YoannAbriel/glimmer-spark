@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Glimmer Spark · Du token à la réponse</title>
+<title>Glimmer Spark · From tokens to responses</title>
 <style>
   * {box-sizing:border-box}
   body {margin:0;background:#dfe7f6;color:#10284b;font-family:Arial,Helvetica,sans-serif}
@@ -24,29 +24,29 @@
 </style>
 <main>
   <article>
-    <header><i></i>Glimmer Spark <span>01 / DÉBIT</span></header>
-    <img src="parallel.svg" alt="Six étapes de génération donnent six tokens par agent, soit vingt-quatre pour quatre agents.">
-    <p><b>Pourquoi 202 tokens/s à 32 agents ne donnent-ils pas 202 tokens/s en solo ?</b><br>
-      Si 32 réponses avancent ensemble à 202 tokens/s au total, chacune reçoit en moyenne 6,31 tokens/s. Une réponse isolée à 30 tokens/s avance donc plus vite. Le GPU partage le travail entre les demandes, mais chaque texte dépend de ses propres tokens précédents.</p>
-    <footer>Exemple de calcul à charge constante · Les vitesses individuelles peuvent varier.<span>01 / 04</span></footer>
+    <header><i></i>Glimmer Spark <span>01 / THROUGHPUT</span></header>
+    <img src="parallel.svg" alt="Six decoding steps produce six tokens per agent, or 24 tokens across four agents.">
+    <p><b>Why can’t a single agent use all 202 tokens per second?</b><br>
+      If 32 agents share a combined 202 tokens/s equally, each gets about 6.31 tokens/s. A single agent at 30 tokens/s finishes the same length response sooner. The GPU can share work across requests, but each response still depends on its own previous tokens.</p>
+    <footer>Illustrative calculation at constant throughput · Individual rates can vary.<span>01 / 04</span></footer>
   </article>
   <article>
-    <header><i></i>Glimmer Spark <span>02 / DÉCODAGE</span></header>
-    <img src="speculation.svg" alt="L’auxiliaire propose plusieurs suites après return. Le modèle principal retient x + 1.">
-    <p><b>Pour accélérer une seule réponse, il faut anticiper sa suite.</b> Quand plusieurs propositions sont justes, une vérification peut faire avancer le texte de plusieurs tokens. Pour une petite retouche, le moteur peut aussi reprendre des passages inchangés du fichier et les vérifier en bloc.</p>
-    <footer>Voir RESULTATS.md · Les gains dépendent du texte à générer et du coût des vérifications.<span>02 / 04</span></footer>
+    <header><i></i>Glimmer Spark <span>02 / DECODING</span></header>
+    <img src="speculation.svg" alt="The draft model proposes several continuations after return. The target model accepts x + 1.">
+    <p><b>Predicting what comes next can speed up one response.</b> When the draft model predicts several tokens correctly, the target model can accept them in one pass. For small code edits, the engine can also reuse unchanged parts of the original file and verify them in blocks.</p>
+    <footer>See RESULTS.md · The benefit depends on the text and the cost of checking each draft.<span>02 / 04</span></footer>
   </article>
   <article>
-    <header><i></i>Glimmer Spark <span>03 / ROUTAGE</span></header>
-    <img src="route.svg" alt="Glimmer traite une requête avec code6 et trois avec batch. La cinquième reçoit une erreur 429 si tout est occupé.">
-    <p><b>Chaque moteur a ses propres places.</b> Avec Glimmer et DFlash-2 sur GB10, le routeur préfère code6 dès que sa place se libère. Avec un autre GGUF, il privilégie lookup pour une retouche détectée et plain pour une demande générale. À saturation, le client doit renvoyer la demande.</p>
-    <footer>Voir VALIDATION.md et router.py · Simuler les emplacements dans explorer.html.<span>03 / 04</span></footer>
+    <header><i></i>Glimmer Spark <span>03 / ROUTING</span></header>
+    <img src="route.svg" alt="Glimmer routes one request to code6 and three to batch. A fifth receives HTTP 429 while all slots are busy.">
+    <p><b>Each engine has its own slots.</b> With Glimmer and DFlash-2 on GB10, the router prefers code6 whenever its slot is free. With other GGUF models, it prefers lookup for recognized edits and plain for general requests. If every slot is busy, the client needs to retry.</p>
+    <footer>See VALIDATION.md and router.py · Open explorer.html to try the router offline.<span>03 / 04</span></footer>
   </article>
   <article>
-    <header><i></i>Glimmer Spark <span>04 / MESURES</span></header>
-    <img src="mesures.svg" alt="Sur six tâches, code6 termine en 70,96 secondes, contre 73 pour code. Le profil direct échoue sur un calcul.">
-    <p><b>Chronométrez la tâche complète.</b> Le profil code6 génère 4 901 tokens contre 4 290 pour code. Le débit augmente de 17,9 % et l’attente baisse de 2,8 %. Les 1 015 contrôles portent sur cinq tâches. La sixième, une revue en français, est évaluée séparément.</p>
-    <footer>HEURE.md · 20 décembre 2026 · Essais ha0, hw6 et hf0 · Temps HTTP hors chargement initial.<span>04 / 04</span></footer>
+    <header><i></i>Glimmer Spark <span>04 / BENCHMARKS</span></header>
+    <img src="tuning.svg" alt="Across six tasks, code6 took 70.96 seconds and code took 73. The direct profile failed one calculation.">
+    <p><b>Measure the whole task.</b> The code6 profile generated 4,901 tokens compared with 4,290 for code. Its decode rate rose by 17.9% while total wait time fell by 2.8%. The 1,015 checks cover five tasks. The sixth task, a code review in French, was assessed separately.</p>
+    <footer>TUNING.md · December 20, 2026 · Runs ha0, hw6 and hf0 · HTTP times exclude initial model loading.<span>04 / 04</span></footer>
   </article>
 </main>
 </html>

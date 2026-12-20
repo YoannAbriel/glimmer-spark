@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
-<title>Glimmer · Comparaison à température zéro</title>
+<title>Glimmer · Temperature-zero comparison</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f7f9;color:#17293a;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--left:#744191;--right:#006b5c;--line:#d5dfe6}
 main{max-width:1460px;padding:30px 3.3vw 48px;margin:auto}
@@ -41,16 +41,16 @@ footer{margin:20px 0;max-width:89ch}footer p+p{margin-top:8px}
 @media(max-width:820px){.pair{display:grid;grid-template-columns:minmax(0,1fr)}main{padding:20px 14px}button{font-size:14px;padding:9px}nav{gap:0}.snippet{font-size:12px}}
 </style>
 <main>
-<header><div><h1>Glimmer à température zéro</h1><p>DGX Spark · Uncensored Q4_K_M · Une requête à la fois</p></div>
-<label>Comparer à <select id="baseline"><option value="classic">Modèle seul</option><option value="reference">DFlash classique</option></select></label></header>
-<nav id="tasks" aria-label="Exercice"></nav>
+<header><div><h1>Glimmer at temperature zero</h1><p>DGX Spark · Uncensored Q4_K_M · One request at a time</p></div>
+<label>Compare against <select id="baseline"><option value="classic">Model only</option><option value="reference">Standard DFlash</option></select></label></header>
+<nav id="tasks" aria-label="Benchmark task"></nav>
 <div class="verdict" aria-live="polite"><strong id="verdict"></strong><span id="delta"></span><span class="muted" id="repeat"></span></div>
-<details><summary>Prompt identique pour les deux profils</summary><pre id="prompt"></pre></details>
-<div class="toolbar"><span id="caption" class="muted"></span><label id="toggle"><input id="compact" type="checkbox">Réduire les passages identiques</label><label><input id="blind" type="checkbox">Lecture à l’aveugle</label></div>
+<details><summary>Show the shared prompt in French</summary><pre id="prompt" lang="fr"></pre></details>
+<div class="toolbar"><span id="caption" class="muted"></span><label id="toggle"><input id="compact" type="checkbox">Collapse matching lines</label><label><input id="blind" type="checkbox">Blind review</label></div>
 <div class="pair"><article></article><article></article></div>
 <footer>
-<p>Les durées incluent la lecture du prompt, hors démarrage. La longueur des barres est proportionnelle au temps total de chaque requête. Le débit de décodage inclut les tokens de raisonnement. Seule la réponse visible est affichée.</p>
-<p>Les contrôles comptent des scénarios fonctionnels, une vérification de format ou un résultat JSON. La revue de code se lit séparément. Le même exercice de créneaux libres a été rejoué en fin de série avec chaque profil.</p>
+<p>Bars show elapsed time per request, including prompt processing and excluding server startup. Decoding rates include reasoning tokens. The panels show only the visible responses.</p>
+<p>Checks cover functional behavior, formatting and JSON results. Read the French code reviews side by side to assess them. Each profile ran the free time slots task again at the end to test repeatability.</p>
 </footer>
 </main>
 <script type="application/json" id="dataset">@@RESULTS@@</script>
@@ -58,8 +58,8 @@ footer{margin:20px 0;max-width:89ch}footer p+p{margin-top:8px}
 "use strict";
 const byId=id=>document.getElementById(id);
 const tests=JSON.parse(byId("dataset").textContent);
-const labels={queue:"File de rendu",slots:"Créneaux libres",cache:"Cache LRU",plan:"Planification GPU",stats:"Statistiques JSON",review:"Revue de code"};
-const number=(v,d=1)=>v.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const labels={queue:"Render queue",slots:"Free time slots",cache:"LRU cache",plan:"GPU scheduling",stats:"JSON statistics",review:"Code review"};
+const number=(v,d=1)=>v.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
 let task="queue";
 let reversed=false;
 function shuffle(){reversed=byId("blind").checked && Math.random()<0.5}
@@ -71,17 +71,17 @@ function output(panel,label,item,marks,total,longest,compact,blind){
  const head=add(panel,"div","meta","");
  add(head,"h2","",label);
  if(!blind){
-  add(head,"span","",total?item.passed+" / "+total+" contrôles":item.words+" mots sur 120");
+  add(head,"span","",total?item.passed+" / "+total+" checks passed":item.words+" of 120 words");
   const m=add(panel,"div","performance",number(item.wall,2)+" s   ·   "+number(item.decode)+" tok/s   ·   "+item.tokens+" tokens");
   add(add(m,"div","rail",""),"div","","").style.width=(100*item.wall/longest)+"%";
-  if(item.failure||item.stop!=="stop")add(panel,"p","error",item.failure||"Réponse interrompue");
+  if(item.failure||item.stop!=="stop")add(panel,"p","error",item.failure||"Incomplete response");
  }
- if(task==="review"){add(panel,"div","snippet prose",item.text);return}
+ if(task==="review"){add(panel,"div","snippet prose",item.text).setAttribute("lang","fr");return}
  const code=add(panel,"div","snippet","");
  const lines=item.text.split(String.fromCharCode(10));
  const keep=new Set(marks.flatMap(i=>[i-2,i-1,i,i+1,i+2]));
  let hidden=0;
- function gap(){if(hidden){add(code,"div","gap",hidden===1?"1 ligne commune":hidden+" lignes communes");hidden=0}}
+ function gap(){if(hidden){add(code,"div","gap",hidden===1?"1 matching line":hidden+" matching lines");hidden=0}}
  lines.forEach((s,i)=>{
   if(compact&&!keep.has(i)){hidden++;return}
   gap();
@@ -97,18 +97,18 @@ function display(){
  const compactable=!same&&task!=="review"&&a.diff[0].length>0&&a.diff[1].length>0;
  byId("toggle").hidden=!compactable;
  byId("toggle").style.display=compactable?"flex":"none";
- byId("verdict").textContent=same?"Réponses identiques":"Réponses différentes";
- byId("delta").textContent=number(Math.abs(a.wall-b.wall),2)+" s de "+(a.wall>=b.wall?"moins":"plus")+" avec le profil code";
- byId("repeat").textContent=task==="slots"?"Répétition identique pour "+(Number(a.same)+Number(b.same))+" profil(s) sur 2":"";
- if(blind){byId("delta").textContent="Ordre aléatoire · Décochez pour révéler les profils";byId("repeat").textContent=""}
+ byId("verdict").textContent=same?"Identical responses":"Different responses";
+ byId("delta").textContent="The code profile took "+number(Math.abs(a.wall-b.wall),2)+" s "+(a.wall>=b.wall?"less":"longer");
+ byId("repeat").textContent=task==="slots"?"Repeat matches for "+(Number(a.same)+Number(b.same))+" of 2 profiles":"";
+ if(blind){byId("delta").textContent="Random order · Turn off blind review to reveal the profiles";byId("repeat").textContent=""}
  byId("prompt").textContent=test.prompt;
- byId("caption").textContent=task==="review"?"Lecture comparative des explications":same?"Texte identique caractère par caractère":"Les lignes différentes sont surlignées.";
+ byId("caption").textContent=task==="review"?"Compare the original French reviews":same?"The text matches character for character.":"Highlighted lines differ.";
  for(const el of byId("tasks").children)el.setAttribute("aria-pressed",String(el.dataset.key===task));
  const panels=document.querySelectorAll("article");
  const compact=compactable&&byId("compact").checked;
- const entries=[[baseline.selectedOptions[0].textContent,a,a.diff[0]],["Profil code",b,a.diff[1]]];
+ const entries=[[baseline.selectedOptions[0].textContent,a,a.diff[0]],["Code profile",b,a.diff[1]]];
  if(reversed)entries.reverse();
- entries.forEach(([title,item,marks],i)=>output(panels[i],blind?["Réponse A","Réponse B"][i]:title,item,marks,test.total,Math.max(a.wall,b.wall),compact,blind));
+ entries.forEach(([title,item,marks],i)=>output(panels[i],blind?["Output A","Output B"][i]:title,item,marks,test.total,Math.max(a.wall,b.wall),compact,blind));
 }
 for(const [key,label] of Object.entries(labels)){
  const el=add(byId("tasks"),"button","",label);

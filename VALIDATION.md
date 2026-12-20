@@ -1,24 +1,24 @@
-# Validation du lancement automatique
+# Automatic startup and routing tests
 
-Essais du 20 décembre 2026 sur un NVIDIA GB10 sous Linux ARM64. Les tests suivants vérifient le fonctionnement du routeur. La compilation de contrôle était en cours pendant une partie des tests. Les durées sont indicatives.
+We tested the router on December 20, 2026, on an NVIDIA GB10 running Linux ARM64. A separate verification build was running during part of the testing, so treat the timings as approximate.
 
-| Essai | Résultat observé |
+| Test | Observed result |
 |---|---|
-| Installation dans un dossier vide de toute compilation | Nouveau téléchargement du correctif vérifié et des sources, construction du serveur, du profil pilote et de la variante à six warps |
-| Glimmer Q4, quatre requêtes en parallèle | Retouche exacte par code6, deux fonctions clamp et une fonction leap correctes par batch |
-| Gemma 4 26B A4B, quatre requêtes en parallèle | Retouche exacte par lookup, trois fonctions correctes par plain |
-| Glimmer Q4, 32 emplacements de 4 096 tokens | 32 réponses HTTP 200, toutes correctes, une par code6 et 31 par batch |
-| Mac vers Spark avec le tunnel auto | Deux réponses JSON conformes en 5,52 et 1,72 s, puis diff conforme en 3,18 s |
-| [SmolLM2 135M Instruct Q8](https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF) | Chargement, deux requêtes simultanées et flux SSE fonctionnels. Échec de la retouche et de clamp. |
+| Installation in a directory with no prior build | Downloaded the sources and verified patch from scratch. Built the server, the pilot profile and the six-warp variant. |
+| Glimmer Q4, four concurrent requests | `code6` produced the exact edit. `batch` returned two correct `clamp` functions and one correct `leap` function. |
+| Gemma 4 26B A4B, four concurrent requests | `lookup` produced the exact edit. `plain` returned three correct functions. |
+| Glimmer Q4, 32 slots with 4,096 tokens each | All 32 requests returned HTTP 200 and correct answers. `code6` handled one request and `batch` handled 31. |
+| Mac to Spark through the automatic tunnel | Two correct JSON responses in 5.52 and 1.72 s, followed by the expected diff in 3.18 s. |
+| [SmolLM2 135M Instruct Q8](https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF) | The model loaded, handled two simultaneous requests and streamed responses over SSE. It failed the edit and `clamp` tasks. |
 
-Les requêtes de code utilisent les données synthétiques de [bench.py](bench.py). Chaque lot de quatre lance `edit`, `clamp`, `leap` et `clamp` à température zéro avec la graine 110. Une retouche isolée est ensuite vérifiée, puis une réponse en continu jusqu’au marqueur final. Le trafic parallèle a été envoyé depuis le Spark. Pour le test de 32 emplacements, chaque demande attend uniquement le successeur d’un entier différent entre 100 et 131. Ce test court ne mesure ni la qualité de code de 32 agents ni leur débit soutenu.
+The code requests use synthetic data from [bench.py](bench.py). Each batch of four runs `edit`, `clamp`, `leap` and `clamp` at temperature zero with seed 110. We then check one edit in isolation and one streaming response through its final marker. We sent the concurrent requests from the Spark itself. In the 32-slot test, each request asked only for the successor of a different integer from 100 through 131. This short test measures neither code quality nor sustained throughput for 32 agents.
 
-Le modèle supplémentaire SmolLM2 a été vérifié par SHA-256 avant l’essai et ne fait pas partie de la distribution. Les réponses HTTP réussies de ce modèle ne suffisent pas à valider le contenu généré. Les autres modèles GGUF restent à vérifier individuellement. Aucun test multimodal ni appel d’outil externe réel.
+We verified the additional SmolLM2 model by SHA-256 before testing. The distribution excludes the model. Successful HTTP responses alone do not establish that the model produced correct content. Other GGUF models still need individual testing. We did not test multimodal inputs or make real external tool calls.
 
-## Mesures antérieures
+## Earlier measurements
 
-- [Comparaison du modèle seul avec DFlash et le profil code](QUALITE.md)
-- [Optimisation sur une heure et compatibilité Q6, Gemma et Qwen](HEURE.md)
-- [Résultats bruts](results/)
+- [Base model, DFlash and code profile comparison](QUALITY.md)
+- [One hour of tuning and compatibility tests with Q6, Gemma and Qwen](TUNING.md)
+- [Raw results](results/)
 
-Ces mesures antérieures concernent un seul emplacement. Un débit élevé sur une retouche de fichier reflète la réutilisation de texte déjà présent dans le prompt. Il ne prédit pas la vitesse de création d’un nouveau programme.
+These earlier measurements used a single slot. High throughput on a file edit reflects how much text the engine can reuse from the prompt. It does not predict how fast the model can write a new program.

@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
-<title>Glimmer Spark · Le débit et le routage</title>
+<title>Glimmer Spark · Throughput and routing</title>
 <style>
   *{box-sizing:border-box}
   :root{--ink:#10284b;--sub:#48617f;--line:#d1dced;--blue:#254bd4;--green:#007463;--mint:#76ffde;--wash:#f2f6fd}
@@ -97,70 +97,70 @@
   <svg width="35" height="35" viewBox="0 0 40 40" aria-hidden="true">
     <path fill="#76ffde" d="M17 3Q17 21 0 21Q17 21 17 39Q17 21 35 21Q17 21 17 3Z"/>
     <path fill="#ffc16e" d="M32 0Q32 8 24 8Q32 8 32 16Q32 8 40 8Q32 8 32 0Z"/>
-  </svg>Glimmer Spark</span><small>HORS LIGNE</small></div></header>
+  </svg>Glimmer Spark</span><small>OFFLINE</small></div></header>
 <main>
   <nav class="tabs" aria-label="Simulations">
-    <button aria-controls="speed" aria-pressed="true">01 &nbsp; Débit</button>
-    <button aria-controls="routing" aria-pressed="false">02 &nbsp; Routage</button>
+    <button aria-controls="speed" aria-pressed="true">01 &nbsp; Throughput</button>
+    <button aria-controls="routing" aria-pressed="false">02 &nbsp; Routing</button>
   </nav>
-  <noscript>Activez JavaScript pour utiliser le simulateur hors ligne.</noscript>
+  <noscript>Enable JavaScript to use this offline simulator.</noscript>
   <section id="speed">
-    <h1>À quelle vitesse avance une réponse ?</h1>
-    <p>Comparez une réponse isolée à une réponse parmi plusieurs. Modifiez les chiffres de votre scénario.</p>
+    <h1>How fast is one response?</h1>
+    <p>Compare a single request with one in a group. Enter your own rates to try a different workload.</p>
     <div class="panel">
       <div class="control">
         <label>Solo (tok/s) <input type="number" id="solo" min="1" max="9999" step="any" value="30"></label>
-        <label>Total du groupe (tok/s) <input type="number" id="total" min="1" max="9999" step="any" value="202"></label>
-        <label>Agents actifs <input type="number" id="agents" min="1" max="64" value="32"></label>
+        <label>Group total (tok/s) <input type="number" id="total" min="1" max="9999" step="any" value="202"></label>
+        <label>Active agents <input type="number" id="agents" min="1" max="64" value="32"></label>
       </div>
       <div class="inset">
-        <div class="row"><h2>Débit d’une réponse</h2><span class="label">Tokens par seconde</span></div>
-        <div class="scale">En solo<div class="meter"><div id="singleBar"></div></div><span id="one" class="number"></span></div>
-        <div class="scale">Dans le groupe<div class="meter"><div id="groupBar" class="green"></div></div><span id="each" class="number"></span></div>
+        <div class="row"><h2>Per-response speed</h2><span class="label">Tokens per second</span></div>
+        <div class="scale">Solo<div class="meter"><div id="singleBar"></div></div><span id="one" class="number"></span></div>
+        <div class="scale">In a group<div class="meter"><div id="groupBar" class="green"></div></div><span id="each" class="number"></span></div>
         <div class="row legend"><h2 id="count"></h2><b id="division" class="number"></b></div>
         <div class="strip" id="strip" aria-hidden="true"></div>
-        <p>Chaque rectangle représente un agent. Celui en vert foncé est la réponse que vous suivez.</p>
+        <p>Each block represents one agent. The dark green block marks the response you’re following.</p>
       </div>
       <div class="note" role="status"><strong id="ratio"></strong><p id="effect"></p></div>
     </div>
-    <p class="hint">Exemple arithmétique à débit constant et répartition égale, hors lecture du prompt. En pratique les vitesses varient. Le débit total reste celui que vous saisissez quand vous changez le nombre d’agents.</p>
+    <p class="hint">This example assumes a constant rate shared equally across agents and excludes prompt processing. Real speeds vary. Changing the number of agents keeps the group total you entered.</p>
   </section>
   <section id="routing" hidden>
-    <h1>Où part la prochaine requête ?</h1>
-    <p>Envoyez une demande, puis cliquez sur une place occupée pour terminer sa réponse.</p>
+    <h1>Where does the next request go?</h1>
+    <p>Send a request, then click an occupied slot to finish its response.</p>
     <div class="panel">
       <div class="control">
-        <div class="segments" role="group" aria-label="Modèle"><b>Modèle</b>
+        <div class="segments" role="group" aria-label="Model"><b>Model</b>
           <button data-pair="yes" aria-pressed="true">Glimmer + DFlash-2</button>
-          <button data-pair="no" aria-pressed="false">Autre GGUF</button>
+          <button data-pair="no" aria-pressed="false">Other GGUF</button>
         </div>
-        <div class="segments" role="group" aria-label="Places"><b>Places</b>
+        <div class="segments" role="group" aria-label="Slots"><b>Slots</b>
           <button data-size="1" aria-pressed="false">1</button>
           <button data-size="4" aria-pressed="true">4</button>
           <button data-size="32" aria-pressed="false">32</button>
         </div>
       </div>
       <div class="inset">
-        <div class="row"><h2 id="capacity"></h2><span class="label">Routeur · auto</span></div>
+        <div class="row"><h2 id="capacity"></h2><span class="label">Router · auto</span></div>
         <div class="lanes" id="lanes"></div>
         <div class="actions">
-          <button class="primary" id="generate">+ Générer du texte</button>
-          <button id="edit">+ Modifier un fichier</button>
-          <button id="burst">+ 32 demandes</button>
-          <button id="clear">Tout libérer</button>
+          <button class="primary" id="generate">+ Generate text</button>
+          <button id="edit">+ Edit a file</button>
+          <button id="burst">+ 32 requests</button>
+          <button id="clear">Free all slots</button>
         </div>
         <p class="hint" id="rule"></p>
       </div>
       <div id="result" class="note" role="status"><strong id="status"></strong><p id="detail"></p></div>
     </div>
-    <p class="hint">Simulation du routeur sur GB10, sans connexion au serveur. Une retouche suppose une instruction reconnue et du code délimité dans un message d’au moins 256 caractères, sans outils ni format imposé. Changer de configuration libère les places.</p>
+    <p class="hint">This offline simulation follows the GB10 routing rules. An edit assumes a recognized instruction and a fenced code block in a message of at least 256 characters, with no tools or required output format. Changing the configuration frees all slots.</p>
   </section>
 </main>
 <script>
   const byId = id => document.getElementById(id)
   const write = (id, value) => { byId(id).textContent = value }
   const all = selector => [...document.querySelectorAll(selector)]
-  const format = value => value.toLocaleString('fr-FR', {maximumFractionDigits:2})
+  const format = value => value.toLocaleString('en-US', {maximumFractionDigits:2})
 
   for (const tab of all('nav button')) {
     tab.onclick = () => {
@@ -175,8 +175,8 @@
     const inputs = all('input')
     const [solo, total, agents] = inputs.map(input => input.valueAsNumber)
     if (inputs.some(input => !input.validity.valid || !Number.isFinite(input.valueAsNumber))) {
-      write('ratio', 'Valeur à corriger')
-      write('effect', 'Indiquez deux débits entre 1 et 9 999 et un nombre entier de 1 à 64 agents.')
+      write('ratio', 'Check inputs')
+      write('effect', 'Enter rates between 1 and 9,999 and a whole number of agents between 1 and 64.')
       for (const id of ['one','each','count','division','strip']) write(id, '')
       for (const id of ['singleBar','groupBar']) byId(id).style.width = 0
       return
@@ -187,29 +187,29 @@
     byId('groupBar').style.width = 100 * share / peak + '%'
     write('one', format(solo))
     write('each', format(share))
-    write('count', agents === 1 ? 'Une réponse' : agents + ' réponses simultanées')
+    write('count', agents === 1 ? 'One response' : agents + ' concurrent responses')
     write('division', format(total) + ' ÷ ' + agents + ' ≈ ' + format(share) + ' tok/s')
     byId('strip').replaceChildren(...Array.from({length:agents}, () => document.createElement('div')))
-    write('ratio', '1 000 tokens')
-    write('effect', 'Une réponse prendrait environ ' + format(1000 / solo) +
-      ' s en solo et ' + format(1000 / share) + ' s dans le groupe si le débit restait constant.')
+    write('ratio', '1,000 tokens')
+    write('effect', 'One response would take about ' + format(1000 / solo) +
+      ' s solo and ' + format(1000 / share) + ' s in the group at these rates.')
   }
   for (const input of all('input')) input.oninput = compare
   compare()
 
   let paired = true, size = 4, serial = 0, lanes
-  const names = {code6:'Arbre de propositions', batch:'DFlash-2 en parallèle',
-                 lookup:'Reprise du contexte', plain:'Décodage classique'}
+  const names = {code6:'Draft tree', batch:'Batched DFlash-2',
+                 lookup:'Prompt lookup', plain:'Standard decoding'}
 
   function reset() {
     const make = (name, n) => ({name, slots:Array(n).fill(0)})
     lanes = [make(paired ? 'code6' : 'lookup', 1)]
     if (size > 1) lanes.push(make(paired ? 'batch' : 'plain', size - 1))
     serial = 0
-    write('rule', size === 1 ? 'Le seul moteur chargé traite chaque demande à tour de rôle.'
-      : paired ? 'Le routeur essaie code6 en premier, puis batch dès que code6 est occupé.'
-      : 'Une retouche privilégie lookup. Le texte libre privilégie plain. Si le moteur préféré est occupé, l’autre peut prendre le relais.')
-    render('Prêt', 'Envoyez une demande pour voir le moteur choisi.')
+    write('rule', size === 1 ? 'The single engine can handle one request at a time.'
+      : paired ? 'The router tries code6 first and uses batch when code6 is busy.'
+      : 'Edits prefer lookup. Free text prefers plain. If the preferred engine is busy, the other can take over.')
+    render('Ready', 'Send a request to see which engine handles it.')
   }
 
   function render(status, detail, refused = false) {
@@ -217,7 +217,7 @@
     write('detail', detail)
     byId('result').classList.toggle('error', refused)
     const active = lanes.reduce((sum, lane) => sum + lane.slots.filter(Boolean).length, 0)
-    write('capacity', active + ' / ' + size + (size === 1 ? ' place occupée' : ' places occupées'))
+    write('capacity', active + ' / ' + size + (size === 1 ? ' slot in use' : ' slots in use'))
     byId('lanes').replaceChildren()
     for (const {name, slots} of lanes) {
       const panel = document.createElement('div')
@@ -228,12 +228,12 @@
       slots.forEach((id, index) => {
         const el = document.createElement(id ? 'button' : 'div')
         el.className = 'slot'
-        el.textContent = id ? '#' + id + ' ×' : 'Libre'
+        el.textContent = id ? '#' + id + ' ×' : 'Free'
         if (id) {
-          el.setAttribute('aria-label', 'Terminer la requête ' + id + ' sur ' + name)
+          el.setAttribute('aria-label', 'Finish request ' + id + ' on ' + name)
           el.onclick = () => {
             slots[index] = 0
-            render('Place libre', 'La requête #' + id + ' est terminée. Le moteur ' + name + ' peut recevoir une nouvelle demande.')
+            render('Slot freed', 'Request #' + id + ' is complete. The ' + name + ' engine can accept another request.')
             byId('generate').focus({preventScroll:true})
           }
         }
@@ -256,12 +256,12 @@
       }
     }
     if (accepted < count) {
-      const summary = count > 1 ? 'Demandes acceptées : ' + accepted + ' sur ' + count + '. ' : 'Toutes les places sont prises. '
-      render('HTTP 429', summary + 'Retry-After: 1. Libérez une place et réessayez après une seconde. Aucun renvoi automatique.', true)
+      const summary = count > 1 ? accepted + ' of ' + count + ' requests accepted. ' : 'All slots are busy. '
+      render('HTTP 429', summary + 'Retry-After: 1. Free a slot and retry after one second. Requests are never retried automatically.', true)
     } else if (count > 1) {
-      render('32 / 32', 'Toutes les demandes de texte ont trouvé une place. Cliquez sur un numéro pour la libérer.')
+      render('32 / 32', 'All requests have a slot. Click a number to free its slot.')
     } else {
-      render(route, 'Requête #' + serial + ' · ' + (edit ? 'Retouche' : 'Texte libre') + ' · X-Glimmer-Route: ' + route)
+      render(route, 'Request #' + serial + ' · ' + (edit ? 'Edit' : 'Free text') + ' · X-Glimmer-Route: ' + route)
     }
   }
 
@@ -285,7 +285,7 @@
   send(true)
   send(false)
   send(false)
-  render('Exemple', 'Une retouche sur code6 et deux demandes sur batch. Ajoutez deux demandes pour tester la saturation.')
+  render('Example', 'One edit is running on code6 and two requests are running on batch. Send two more requests to see what happens at capacity.')
 </script>
 </body>
 </html>
