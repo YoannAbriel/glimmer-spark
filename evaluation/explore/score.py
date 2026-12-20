@@ -11,10 +11,9 @@ from evaluation.verified.pilot import ROOT as LOGS
 from evaluation.verified.pilot import sha
 from evaluation.verified.prepare import dataset
 
-from .agent import solve
 from .feedback import diagnostic
 from .prepare import ROOT, images
-from .run import load, truncated
+from .run import MODES, RETRIES, trial, trial_input, truncated
 
 
 def replay(ticket, profile, row):
@@ -40,7 +39,7 @@ def replay(ticket, profile, row):
         return call
 
     # Supply recorded answers only. No model calls or filesystem writes.
-    result = solve(ticket, ask, fast=profile == "fast", adaptive=profile == "extended")
+    result = trial(ticket, profile, ask)
     if (
         (result["direct"] != row.get("direct", False))
         or next(calls, None) is not None
@@ -57,9 +56,9 @@ def score(ticket, profile):
     from swebench.harness.test_spec.test_spec import make_test_spec
 
     task = ticket["instance_id"]
-    pins = images()
+    pins = images() | images(True)
     row = json.loads((ROOT / f"{task}.{profile}.json").read_text())
-    result = replay(load(task, profile in ("retry", "extended")), profile, row)
+    result = replay(trial_input(task, profile), profile, row)
     summary = {
         k: row[k]
         for k in ("profile", "task", "snapshot_sha", "elapsed", "opened", "paths")
@@ -104,18 +103,21 @@ def score(ticket, profile):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "mode", choices=(*suite.PROFILES, "controls", "retry", "fast", "extended")
-    )
-    parser.add_argument("--task", choices=images())
+    parser.add_argument("mode", choices=(*MODES, "controls"))
+    parser.add_argument("--task")
+    parser.add_argument("--sphinx", action="store_true")
     args = parser.parse_args()
-    pins = images()
+    pins = images(args.sphinx)
+    if args.task and args.task not in pins:
+        parser.error("Unknown task for this suite")
     tasks = dataset(cases=pins)
 
     def run(task):
-        if args.mode == "retry" and not (ROOT / f"{task}.feedback").exists():
+        if args.mode in RETRIES and not (ROOT / f"{task}.feedback").exists():
             return
         if args.mode == "extended" and not truncated(task):
+            return
+        if args.mode == "guided" and not trial_input(task, "guided")["locations"]:
             return
         if args.mode == "controls":
             _, result = controls(tasks[task], images=pins)

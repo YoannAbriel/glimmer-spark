@@ -91,7 +91,7 @@ def validate(rows):
 
 @contextmanager
 def session(profile, tag):
-    if profile not in PROFILES or not re.fullmatch(r"[A-Za-z0-9_-]+", tag):
+    if profile not in (*PROFILES, "direct") or not re.fullmatch(r"[A-Za-z0-9_-]+", tag):
         raise ValueError("Invalid profile or tag")
     with (bench.LAB / "lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)

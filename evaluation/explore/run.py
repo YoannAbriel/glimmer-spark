@@ -13,6 +13,12 @@ from evaluation.verified.pilot import sha
 from .agent import solve
 from .feedback import augment
 from .prepare import ROOT, images
+from .propose import prioritize
+from .repair import repair
+
+COMPACT = ("compact", "compact-direct")
+RETRIES = ("retry", "extended", *COMPACT)
+MODES = (*suite.PROFILES, "fast", "direct", "direct-repeat", "guided", *RETRIES)
 
 
 def load(task, retry=False):
@@ -32,26 +38,55 @@ def truncated(task):
     return not row["diff"] and any(c["stop"] == "length" for c in row["calls"])
 
 
-def main(label):
-    retry = label in ("retry", "extended")
-    profile = "code6" if retry or label == "fast" else label
+def trial_input(task, label):
+    if label == "guided":
+        ticket = load(task)
+        return dict(
+            ticket, locations=prioritize(ticket["files"], ticket["problem_statement"])
+        )
+    if label not in COMPACT:
+        return load(task, label in ("retry", "extended"))
+    first = json.loads((ROOT / f"{task}.code6.json").read_text())
+    return dict(
+        load(task),
+        previous=first["diff"],
+        feedback=(ROOT / f"{task}.feedback").read_text(),
+    )
+
+
+def trial(ticket, label, ask):
+    if label in COMPACT:
+        return repair(ticket, ask)
+    return solve(
+        ticket,
+        ask,
+        fast=label in ("fast", "direct", "direct-repeat", "guided"),
+        adaptive=label == "extended",
+    )
+
+
+def main(label, sphinx=False):
+    retry = label in RETRIES
+    profile = "code6" if retry or label in ("fast", "guided") else label
+    if label in ("compact-direct", "direct-repeat"):
+        profile = "direct"
     with suite.session(profile, "explore") as (proc, log):
-        for task in images():
+        for task in images(sphinx):
             path = ROOT / f"{task}.{label}.json"
             if retry and not (ROOT / f"{task}.feedback").exists():
                 continue
             if label == "extended" and not truncated(task):
                 continue
-            ticket = load(task, retry)
+            ticket = trial_input(task, label)
+            if label == "guided" and not ticket["locations"]:
+                continue
             if path.exists():
                 raise FileExistsError(path)
 
             def ask(body, task=task):
                 return quality.generate(proc, log, task, body)
 
-            result = solve(
-                ticket, ask, fast=label == "fast", adaptive=label == "extended"
-            )
+            result = trial(ticket, label, ask)
             row = dict(
                 task=task,
                 profile=label,
@@ -74,7 +109,7 @@ def main(label):
 if __name__ == "__main__":
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "profile", choices=(*suite.PROFILES, "retry", "fast", "extended")
-    )
-    main(parser.parse_args().profile)
+    parser.add_argument("profile", choices=MODES)
+    parser.add_argument("--sphinx", action="store_true")
+    args = parser.parse_args()
+    main(args.profile, args.sphinx)

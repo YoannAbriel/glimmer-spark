@@ -14,14 +14,18 @@ from evaluation.verified.prepare import IMAGES, container, dataset
 ROOT = Path(".lab/explore")
 
 
-def images():
+def images(sphinx=False):
+    if sphinx:
+        return json.loads(Path(__file__).with_name("sphinx.json").read_text())
     return IMAGES | json.loads(Path(__file__).with_name("extra.json").read_text())
 
 
 def snapshot(image, row):
-    prefix = {"django/django": "django/", "pytest-dev/pytest": "src/_pytest/"}[
-        row["repo"]
-    ]
+    prefix = {
+        "django/django": "django/",
+        "pytest-dev/pytest": "src/_pytest/",
+        "sphinx-doc/sphinx": "sphinx/",
+    }[row["repo"]]
     raw = subprocess.check_output(
         container(image)
         + ["-c", 'git archive "$1" "$2"', "bash", row["base_commit"], prefix],
@@ -62,4 +66,6 @@ def prepare(pins, pull=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pull", action="store_true")
-    prepare(images(), parser.parse_args().pull)
+    parser.add_argument("--sphinx", action="store_true")
+    args = parser.parse_args()
+    prepare(images(args.sphinx), args.pull)

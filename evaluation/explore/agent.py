@@ -197,7 +197,18 @@ class RejectedAnswer(Exception):
     """The model twice returned invalid output for the same step."""
 
 
-def solve(ticket, ask, *, fast=False, adaptive=False):
+def normalize_selection(hits, text):
+    """Allow a single, known search hit after a sentence in local proposals."""
+    raw = text.strip()
+    if raw.count(".py:") == 1:
+        for line in hits.splitlines():
+            ref = line.split()[0]
+            if raw.endswith(ref) and raw[: -len(ref)].rstrip().endswith("."):
+                return ref
+    return text
+
+
+def solve(ticket, ask, *, fast=False, adaptive=False, tolerate_intro=False):
     start = time.monotonic()
     files = ticket["files"]
     issue = "Issue:\n" + ticket["problem_statement"]
@@ -241,7 +252,9 @@ def solve(ticket, ask, *, fast=False, adaptive=False):
     try:
         context = direct or attempt(
             issue + "\nSearch results:\n" + hits + "\n" + SELECT,
-            lambda text: read(files, text),
+            lambda text: read(
+                files, normalize_selection(hits, text) if tolerate_intro else text
+            ),
         )
         result["opened"] = list(context)
         source = "\n".join(f"FILE {path}\n{code}" for path, code in context.items())

@@ -8,11 +8,63 @@ from pathlib import Path
 from evaluation.verified.pilot import DATA_SHA, sha
 
 from .prepare import ROOT, images
-from .run import load, truncated
+from .run import trial_input, truncated
 from .score import replay
 
 MODES = ("reference", "code6", "fast")
 PUBLISHED = Path("results/explore.jsonl")
+
+
+def checked_score(task, mode):
+    score = json.loads((ROOT / f"{task}.{mode}.score").read_text())
+    row = json.loads((ROOT / f"{task}.{mode}.json").read_text())
+    result = replay(trial_input(task, mode), mode, row)
+    diff = result["diff"]
+    if score["patch_sha"] != (sha(diff) if diff else None) or any(
+        score[k] != row[k] for k in ("opened", "paths", "snapshot_sha", "elapsed")
+    ):
+        raise ValueError(f"Grade does not match local run: {task} {mode}")
+    for call, raw in zip(score["calls"], result["calls"], strict=True):
+        if any(raw[k] != v for k, v in call.items()):
+            raise ValueError("Call record mismatch")
+    score["direct"] = result["direct"]
+    return score
+
+
+def check_control(record, pins):
+    task = record["task"]
+    c = record["control"]
+    gold = c["gold"]
+    if (
+        record["dataset"] != DATA_SHA
+        or c["image"] != pins[task]
+        or c["base"]["resolved"]
+        or not gold["resolved"]
+        or c["base"]["FAIL_TO_PASS"]
+        or not gold["FAIL_TO_PASS"]
+        or c["base"]["PASS_TO_PASS"] != gold["PASS_TO_PASS"]
+    ):
+        raise ValueError(f"Bad controls for {task}")
+    return gold
+
+
+def check_verdict(r, gold):
+    wall = sum(call["wall"] for call in r["calls"])
+    if (
+        not math.isfinite(r["elapsed"])
+        or not 0 < wall <= r["elapsed"] + 0.01
+        or any(call["cache_n"] for call in r["calls"])
+    ):
+        raise ValueError("Invalid timings or prompt reuse")
+    if not set(r["paths"]) <= set(r["opened"]) or bool(r["paths"]) != bool(
+        r["patch_sha"]
+    ):
+        raise ValueError("Unverified files")
+    passed = bool(r["patch_sha"]) and all(
+        r[key] == gold[key] for key in ("FAIL_TO_PASS", "PASS_TO_PASS")
+    )
+    if r["resolved"] != passed or bool(r["patch_sha"]) != (r["grade_seconds"] > 0):
+        raise ValueError("Inconsistent verdict or missing test time")
 
 
 def collect():
@@ -26,20 +78,7 @@ def collect():
                 continue
             if mode == "extended" and not truncated(task):
                 continue
-            score = json.loads((ROOT / f"{task}.{mode}.score").read_text())
-            row = json.loads((ROOT / f"{task}.{mode}.json").read_text())
-            result = replay(load(task, mode in ("retry", "extended")), mode, row)
-            diff = result["diff"]
-            if score["patch_sha"] != (sha(diff) if diff else None) or any(
-                score[k] != row[k]
-                for k in ("opened", "paths", "snapshot_sha", "elapsed")
-            ):
-                raise ValueError(f"Grade does not match local run: {task} {mode}")
-            for call, raw in zip(score["calls"], result["calls"], strict=True):
-                if any(raw[k] != v for k, v in call.items()):
-                    raise ValueError("Call record mismatch")
-            score["direct"] = result["direct"]
-            runs[mode] = score
+            runs[mode] = checked_score(task, mode)
         records.append(
             {"task": task, "dataset": DATA_SHA, "control": controls, "runs": runs}
         )
@@ -54,18 +93,7 @@ def validate(records):
         raise ValueError("Unexpected or incomplete task set")
     for record in records:
         task = record["task"]
-        c = record["control"]
-        gold = c["gold"]
-        if (
-            record["dataset"] != DATA_SHA
-            or c["image"] != pins[task]
-            or c["base"]["resolved"]
-            or not gold["resolved"]
-            or c["base"]["FAIL_TO_PASS"]
-            or not gold["FAIL_TO_PASS"]
-            or c["base"]["PASS_TO_PASS"] != gold["PASS_TO_PASS"]
-        ):
-            raise ValueError(f"Bad controls for {task}")
+        gold = check_control(record, pins)
         runs = record["runs"]
         expected = set(MODES)
         if not runs.get("code6", {}).get("resolved"):
@@ -96,24 +124,7 @@ def validate(records):
                 and r["calls"][0]["request_sha"] != ref["calls"][0]["request_sha"]
             ):
                 raise ValueError("Unpaired location requests")
-            wall = sum(call["wall"] for call in r["calls"])
-            if (
-                not math.isfinite(r["elapsed"])
-                or not 0 < wall <= r["elapsed"] + 0.01
-                or any(call["cache_n"] for call in r["calls"])
-            ):
-                raise ValueError("Invalid timings or prompt reuse")
-            if not set(r["paths"]) <= set(r["opened"]) or bool(r["paths"]) != bool(
-                r["patch_sha"]
-            ):
-                raise ValueError("Unverified files")
-            passed = bool(r["patch_sha"]) and all(
-                r[key] == gold[key] for key in ("FAIL_TO_PASS", "PASS_TO_PASS")
-            )
-            if r["resolved"] != passed or bool(r["patch_sha"]) != (
-                r["grade_seconds"] > 0
-            ):
-                raise ValueError("Inconsistent verdict or missing test time")
+            check_verdict(r, gold)
 
 
 def summary(records):

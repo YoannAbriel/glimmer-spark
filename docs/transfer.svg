@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="465" viewBox="0 0 1120 465" role="img" aria-labelledby="title desc">
+<title id="title">Time to propose fifteen patches on a DGX Spark</title>
+<desc id="desc">The direct profile generated 3,162 tokens and fast generated 13,548. Both solved ten issues. Direct alone solved Sphinx 7889 and fast alone solved Django 13512.</desc>
+<rect width="1120" height="465" rx="20" fill="#F3F7FE"/>
+<g font-family="Arial,Helvetica,sans-serif" fill="#10284B">
+<text x="36" y="54" font-size="37" font-weight="700">15 issues, two ways to write a patch</text>
+<text x="38" y="91" font-size="22" fill="#425E83">DGX Spark GB10   /   Temperature 0   /   Time before testing</text>
+<rect x="30" y="117" width="1060" height="220" rx="14" fill="#fff"/>
+<g font-size="20" font-weight="600">
+<rect x="184" y="139" width="16" height="16" rx="3" fill="#3F62BC"/>
+<text x="210" y="155" fill="#3F62BC">Django + pytest</text>
+<rect x="414" y="139" width="16" height="16" rx="3" fill="#0A7869"/>
+<text x="440" y="155" fill="#0A7869">Sphinx</text>
+<text x="878" y="155" text-anchor="end">Agent time</text>
+<text x="1050" y="155" text-anchor="end">Fixed</text>
+</g>
+<g transform="translate(0 181)" font-size="25" font-weight="700">
+<text x="54" y="32">fast</text>
+<rect x="184" width="212.07053500000004" height="43" fill="#3F62BC"/>
+<rect x="396.07053500000006" width="318.854375" height="43" fill="#0A7869"/>
+<text x="878" y="32" text-anchor="end">342.53 s</text>
+<text x="1050" y="32" text-anchor="end">10/15</text>
+</g>
+<g transform="translate(0 257)" font-size="25" font-weight="700">
+<text x="54" y="32">direct</text>
+<rect x="184" width="94.238605" height="43" fill="#3F62BC"/>
+<rect x="278.238605" width="52.214695000000006" height="43" fill="#0A7869"/>
+<text x="878" y="32" text-anchor="end">94.49 s</text>
+<text x="1050" y="32" text-anchor="end">10/15</text>
+</g>
+<text x="40" y="381" font-size="25" font-weight="700">Both solved 9. Each solved one the other missed.</text>
+<text x="40" y="423" font-size="22" fill="#425E83">Fast alone fixed Django 13512. Direct alone fixed Sphinx 7889. Four issues remained.</text>
+</g>
+</svg>

@@ -2,13 +2,22 @@
 
 **Glimmer Spark helps your local AI write code faster.** Run it on an NVIDIA DGX Spark and connect your editor and coding agents to the same server. When you edit a file, it can reuse unchanged code instead of generating it all over again.
 
-[Get started](QUICKSTART.md) · [Try the offline demo](#try-it-without-a-gpu) · [10 real issues](evaluation/explore/) · [Other benchmarks](evaluation/) · [How it works](docs/)
+[Get started](QUICKSTART.md) · [Try the offline demo](#try-it-without-a-gpu) · [15 real issues](evaluation/explore/TRANSFER.md) · [Other benchmarks](evaluation/) · [How it works](docs/)
 
 ## How much time does it save?
+
+On [15 Django, pytest and Sphinx issues](evaluation/explore/TRANSFER.md), the experimental `direct` profile proposed patches in **94.49 s** versus **342.53 s** with `fast`. Each fixed **10/15**, with nine fixes in common. A repeat of `direct` took **94.29 s** and produced all 15 patches byte for byte. Most of the time saving came from shorter answers. These times exclude grading and server startup.
+
+![Time to propose patches and the issues each profile solved](docs/transfer.svg)
+
+<details>
+<summary>Why we added the file selection shortcut</summary>
 
 On [ten real Django and pytest issues](evaluation/explore/), our local agent found the code and proposed patches in **136.82 s with the shortcut** versus **230.89 s with standard DFlash**. Both solved the same eight issues. Three successful patches each changed two files. Times exclude tests. This was one run per configuration on a selected sample.
 
 ![Time for ten edits, from 20 model calls to 14](docs/agent.svg)
+
+</details>
 
 <details>
 <summary>Earlier prompt, maintenance and known-file experiments</summary>
@@ -115,7 +124,7 @@ curl -q --noproxy '*' -i http://127.0.0.1:18042/v1/chat/completions \
 
 Give the experimental agent a local Git repository and an issue description. It searches Python sources, reads relevant sections and writes one patch for review. It can change multiple files. It never applies the patch or runs project code.
 
-Run from Glimmer Spark with the Q4 target and INT4 draft installed. This starts its own code6 server, so the lab and port 18042 must be free.
+Run from Glimmer Spark with the Q4 target and INT4 draft installed. This starts its own server (code6 by default), so the lab and port 18042 must be free.
 
 ```bash
 python3 -m evaluation.explore.propose /path/to/project --fast \
@@ -125,6 +134,14 @@ git -C /path/to/project apply --check "$PWD/proposal.patch"
 ```
 
 The agent reads committed UTF-8 Python files from `HEAD` into memory. It ignores symlinks, uncommitted work and paths with spaces. Use a trusted repository and review every change. A clean apply check only verifies that the patch fits. Use `--issue -` to read a description from stdin. Omit `--fast` to have the model choose locations on every issue. Each step gets one retry for invalid output. Only a truncated answer raises the retry budget from 2,048 to 4,096 tokens. [How we tested it](evaluation/explore/)
+
+With `--fast`, the agent first checks for unambiguous Python traceback locations or qualified names in your issue. Add `--direct` to try the faster plain-text profile. It can miss related files. The command warns when only apparent comments or blank lines change. The local command allows extra recovery for formatting and truncation, so its behavior can differ from [the benchmark](evaluation/explore/TRANSFER.md).
+
+If a patch fixes the bug but breaks another test, try removing one change at a time without calling the model. This works on proposals with two to four hunks. It writes separate candidates for review and runs no code from the target project.
+
+```bash
+python3 -m evaluation.explore.reduce proposal.patch --out candidates
+```
 
 ## Try it without a GPU
 

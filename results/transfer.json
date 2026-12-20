@@ -1,0 +1,1917 @@
+[
+  {
+    "task": "sphinx-doc__sphinx-7440",
+    "dataset": "a45b1fe4e2f0c8390b2b2938ac83e92ed5979000856808f3679c07812e9e6dcd",
+    "control": {
+      "base": {
+        "resolved": false,
+        "FAIL_TO_PASS": 0,
+        "PASS_TO_PASS": 12,
+        "observed": 1
+      },
+      "gold": {
+        "resolved": true,
+        "FAIL_TO_PASS": 1,
+        "PASS_TO_PASS": 12,
+        "observed": 1
+      },
+      "image": "swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-7440@sha256:7c5c736aa232a1581a602993ff5c2483f9d2a9879fdf9a2518954262085fd6b4"
+    },
+    "locations": [],
+    "runs": {
+      "fast": {
+        "profile": "fast",
+        "task": "sphinx-doc__sphinx-7440",
+        "snapshot_sha": "3c7e509f2a539cfee024f96c5f25eefd8c863badfc7e07c19e5aeac62abc3c42",
+        "elapsed": 37.7583,
+        "opened": [
+          "sphinx/domains/std.py"
+        ],
+        "paths": [
+          "sphinx/domains/std.py"
+        ],
+        "direct": false,
+        "calls": [
+          {
+            "request_sha": "2a1816bff31a4e61f4147c59e6afa9866e65931ef8a2cb7e518d41abee4d2bff",
+            "tokens": 99,
+            "prompt_tokens": 2100,
+            "cache_n": 0,
+            "wall": 3.7445,
+            "stop": "stop"
+          },
+          {
+            "request_sha": "db90a6124d852d188e5837c60bf9bd1edc70030eb01df1cb28477c40014c37f8",
+            "tokens": 1235,
+            "prompt_tokens": 3565,
+            "cache_n": 0,
+            "wall": 33.8853,
+            "stop": "stop"
+          }
+        ],
+        "resolved": true,
+        "FAIL_TO_PASS": 1,
+        "PASS_TO_PASS": 12,
+        "observed": 1,
+        "patch_sha": "648fd2300c46ffc1d8a13b2b5843ae4f96fa27396305c51b7816a06e635e153e",
+        "grade_seconds": 6.6434
+      },
+      "code6": {
+        "profile": "code6",
+        "task": "sphinx-doc__sphinx-7440",
+        "snapshot_sha": "3c7e509f2a539cfee024f96c5f25eefd8c863badfc7e07c19e5aeac62abc3c42",
+        "elapsed": 37.8629,
+        "opened": [
+          "sphinx/domains/std.py"
+        ],
+        "paths": [
+          "sphinx/domains/std.py"
+        ],
+        "direct": false,
+        "calls": [
+          {
+            "request_sha": "2a1816bff31a4e61f4147c59e6afa9866e65931ef8a2cb7e518d41abee4d2bff",
+            "tokens": 99,
+            "prompt_tokens": 2100,
+            "cache_n": 0,
+            "wall": 3.7718,
+            "stop": "stop"
+          },
+          {
+            "request_sha": "db90a6124d852d188e5837c60bf9bd1edc70030eb01df1cb28477c40014c37f8",
+            "tokens": 1235,
+            "prompt_tokens": 3565,
+            "cache_n": 0,
+            "wall": 33.9401,
+            "stop": "stop"
+          }
+        ],
+        "resolved": true,
+        "FAIL_TO_PASS": 1,
+        "PASS_TO_PASS": 12,
+        "observed": 1,
+        "patch_sha": "648fd2300c46ffc1d8a13b2b5843ae4f96fa27396305c51b7816a06e635e153e",
+        "grade_seconds": 6.2232
+      },
+      "direct": {
+        "profile": "direct",
+        "task": "sphinx-doc__sphinx-7440",
+        "snapshot_sha": "3c7e509f2a539cfee024f96c5f25eefd8c863badfc7e07c19e5aeac62abc3c42",
+        "elapsed": 6.2228,
+        "opened": [
+          "sphinx/domains/std.py"
+        ],
+        "paths": [
+          "sphinx/domains/std.py"
+        ],
+        "direct": false,
+        "calls": [
+          {
+            "request_sha": "2a1816bff31a4e61f4147c59e6afa9866e65931ef8a2cb7e518d41abee4d2bff",
+            "tokens": 18,
+            "prompt_tokens": 2103,
+            "cache_n": 0,
+            "wall": 2.2734,
+            "stop": "stop"
+          },
+          {
+            "request_sha": "1c7e114ffeebd53a218ad4661b26809a0608db6e6288890c1f262df1d16752f3",
+            "tokens": 78,
+            "prompt_tokens": 3219,
+            "cache_n": 0,
+            "wall": 3.835,
+            "stop": "stop"
+          }
+        ],
+        "resolved": true,
+        "FAIL_TO_PASS": 1,
+        "PASS_TO_PASS": 12,
+        "observed": 1,
+        "patch_sha": "648fd2300c46ffc1d8a13b2b5843ae4f96fa27396305c51b7816a06e635e153e",
+        "grade_seconds": 5.5625
+      },
+      "direct-repeat": {
+        "profile": "direct-repeat",
+        "task": "sphinx-doc__sphinx-7440",
+        "snapshot_sha": "3c7e509f2a539cfee024f96c5f25eefd8c863badfc7e07c19e5aeac62abc3c42",
+        "elapsed": 6.2165,
+        "opened": [
+          "sphinx/domains/std.py"
+        ],
+        "paths": [
+          "sphinx/domains/std.py"
+        ],
+        "direct": false,
+        "calls": [
+          {
+            "request_sha": "2a1816bff31a4e61f4147c59e6afa9866e65931ef8a2cb7e518d41abee4d2bff",
+            "tokens": 18,
+            "prompt_tokens": 2103,
+            "cache_n": 0,
+            "wall": 2.2885,
+            "stop": "stop"
+          },
+          {
+            "request_sha": "1c7e114ffeebd53a218ad4661b26809a0608db6e6288890c1f262df1d16752f3",
+            "tokens": 78,
+            "prompt_tokens": 3219,
+            "cache_n": 0,
+            "wall": 3.818,
+            "stop": "stop"
+          }
+        ],
+        "resolved": true,
+        "FAIL_TO_PASS": 1,
+        "PASS_TO_PASS": 12,
+        "observed": 1,
+        "patch_sha": "648fd2300c46ffc1d8a13b2b5843ae4f96fa27396305c51b7816a06e635e153e",
+        "grade_seconds": 5.0197
+      }
+    }
+  },
+  {
+    "task": "sphinx-doc__sphinx-7454",
+    "dataset": "a45b1fe4e2f0c8390b2b2938ac83e92ed5979000856808f3679c07812e9e6dcd",
+    "control": {
+      "base": {
+        "resolved": false,
+        "FAIL_TO_PASS": 0,
+        "PASS_TO_PASS": 27,
+        "observed": 1
+      },
+      "gold": {
+        "resolved": true,
+        "FAIL_TO_PASS": 1,
+        "PASS_TO_PASS": 27,
+        "observed": 1
+      },
+      "image": "swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-7454@sha256:97b2228926083de964b14f90e8a9a900be814cfd44f7961fac3dcec3013d1d3f"
+    },
+    "locations": [],
+    "runs": {
+      "fast": {
+        "profile": "fast",
+        "task": "sphinx-doc__sphinx-7454",
+        "snapshot_sha": "18293d86ab27145150a3b03295f64923199cf2845d9ef74d1a6f9ad6cfb18e14",
+        "elapsed": 116.391,
+        "opened": [
+          "sphinx/ext/autodoc/typehints.py",
+          "sphinx/ext/autodoc/__init__.py"
+        ],
+        "paths": [],
+        "direct": false,
+        "calls": [
+          {
+            "request_sha": "75db0c6b7671a5861b6d2655108d1cbcfc9531058ff37aab6d17583c627c2aaf",
+            "tokens": 522,
+            "prompt_tokens": 2378,
+            "cache_n": 0,
+            "wall": 13.8012,
+            "stop": "stop"
+          },
+          {
+            "request_sha": "0dba76abaff33215603a53e5bb4131e55561a5babfc7f64dfff75dedad143be8",
+            "tokens": 2048,
+            "prompt_tokens": 4664,
+            "cache_n": 0,
+            "wall": 51.2984,
+            "stop": "length"
+          },
+          {
+            "request_sha": "c09c2fa8d7f1adf2b5dc8208647ab3fa58745bdc4f837567f7648f23a0185074",
+            "tokens": 2048,
+            "prompt_tokens": 4679,
+            "cache_n": 0,
+            "wall": 51.0857,
+            "stop": "length"
+          }
+        ],
+        "resolved": false,
+        "error": "No edits.",
+        "patch_sha": null,
+        "grade_seconds": 0
+      },
+      "code6": {
+        "profile": "code6",
+        "task": "sphinx-doc__sphinx-7454",
+        "snapshot_sha": "18293d86ab27145150a3b03295f64923199cf2845d9ef74d1a6f9ad6cfb18e14",
+        "elapsed": 116.6097,
+        "opened": [
+          "sphinx/ext/autodoc/typehints.py",
+          "sphinx/ext/autodoc/__init__.py"
+        ],
+        "paths": [],
+        "direct": false,
+        "calls": [
+          {
+            "request_sha": "75db0c6b7671a5861b6d2655108d1cbcfc9531058ff37aab6d17583c627c2aaf",
+            "tokens": 522,
+            "prompt_tokens": 2378,
+            "cache_n": 0,
+            "wall": 13.8145,
+            "stop": "stop"
+          },
+          {
+            "request_sha": "0dba76abaff33215603a53e5bb4131e55561a5babfc7f64dfff75dedad143be8",
+            "tokens": 2048,
+            "prompt_tokens": 4664,
+            "cache_n": 0,
+            "wall": 51.4572,
+            "stop": "length"
+          },
+          {
+            "request_sha": "c09c2fa8d7f1adf2b5dc8208647ab3fa58745bdc4f837567f7648f23a0185074",
+            "tokens": 2048,
+            "prompt_tokens": 4679,
+            "cache_n": 0,
+            "wall": 51.1518,
+            "stop": "length"
+          }
+        ],
+        "resolved": false,
+        "error": "No edits.",
+        "patch_sha": null,
+        "grade_seconds": 0
+      },
+      "direct": {
+        "profile": "direct",
+        "task": "sphinx-doc__sphinx-7454",
+        "snapshot_sha": "18293d86ab27145150a3b03295f64923199cf2845d9ef74d1a6f9ad6cfb18e14",
+        "elapsed": 6.2782,
+        "opened": [
+          "sphinx/util/typing.py",
+          "sphinx/domains/python.py",
+          "sphinx/ext/autodoc/typehints.py"
+        ],
+        "paths": [
+          "sphinx/util/typing.py"
+        ],
+        "direct": false,
+        "calls": [
+          {
+            "request_sha": "75db0c6b7671a5861b6d2655108d1cbcfc9531058ff37aab6d17583c627c2aaf",
+            "tokens": 31,
+            "prompt_tokens": 2381,
+            "cache_n": 0,
+            "wall": 2.6701,
+            "stop": "stop"
+          },
+          {
+            "request_sha": "9eea419ac8efb2700aa5083f35a88d99290def1108b92ebd65909bd8f5ff86d0",
+            "tokens": 75,
+            "prompt_tokens": 2687,
+            "cache_n": 0,
+            "wall": 3.4473,
+            "stop": "stop"
+          }
+        ],
+        "resolved": false,
+        "FAIL_TO_PASS": 0,
+        "PASS_TO_PASS": 27,
+        "observed": 1,
+        "patch_sha": "bf61a6c50890079973b90c3a1303b68d7d8cdb2bbd16e032cfb230cc0e222530",
+        "grade_seconds": 6.0763
+      },
+      "direct-repeat": {
+        "profile": "direct-repeat",
+        "task": "sphinx-doc__sphinx-7454",
+        "snapshot_sha": "18293d86ab27145150a3b03295f64923199cf2845d9ef74d1a6f9ad6cfb18e14",
+        "elapsed": 6.2566,
+        "opened": [
+          "sphinx/util/typing.py",
+          "sphinx/domains/python.py",
+          "sphinx/ext/autodoc/typehints.py"
+        ],
+        "paths": [
+          "sphinx/util/typing.py"
+        ],
+        "direct": false,
+        "calls": [
+          {
+            "request_sha": "75db0c6b7671a5861b6d2655108d1cbcfc9531058ff37aab6d17583c627c2aaf",
+            "tokens": 31,
+            "prompt_tokens": 2381,
+            "cache_n": 0,
+            "wall": 2.6584,
+            "stop": "stop"
+          },
+          {
+            "request_sha": "9eea419ac8efb2700aa5083f35a88d99290def1108b92ebd65909bd8f5ff86d0",
+            "tokens": 75,
+            "prompt_tokens": 2687,
+            "cache_n": 0,
+            "wall": 3.4365,
+            "stop": "stop"
+          }
+        ],
+        "resolved": false,
+        "FAIL_TO_PASS": 0,
+        "PASS_TO_PASS": 27,
+        "observed": 1,
+        "patch_sha": "bf61a6c50890079973b90c3a1303b68d7d8cdb2bbd16e032cfb230cc0e222530",
+        "grade_seconds": 5.3158
+      }
+    }
+  },
+  {
+    "task": "sphinx-doc__sphinx-7462",
+    "dataset": "a45b1fe4e2f0c8390b2b2938ac83e92ed5979000856808f3679c07812e9e6dcd",
+    "control": {
+      "base": {
+        "resolved": false,
+        "FAIL_TO_PASS": 0,
+        "PASS_TO_PASS": 49,
+        "observed": 2
+      },
+      "gold": {
+        "resolved": true,
+        "FAIL_TO_PASS": 2,
+        "PASS_TO_PASS": 49,
+        "observed": 2
+      },
+      "image": "swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-7462@sha256:b7919ea5c17761c09c474222d5d1141b4bf4a8b5b68bbf78f548f664452fb021"
+    },
+    "locations": [
+      "sphinx/domains/python.py:112"
+    ],
+    "runs": {
+      "fast": {
+        "profile": "fast",
+        "task": "sphinx-doc__sphinx-7462",
+        "snapshot_sha": "966acf1d20e23e7d4ec7ffde41f4a644c4e70ac6be9a1deebfec06c84d48e698",
+        "elapsed": 24.8898,
+        "opened": [
+          "sphinx/domains/python.py",
+          "sphinx/util/typing.py"
+        ],
+        "paths": [
+          "sphinx/domains/python.py"
+        ],
+        "direct": false,
+        "calls": [
+          {
+            "request_sha": "4f423890fcd9aac00046c7774e6c9a78ca1dda0a8712c703a0ba83adca9605c6",
+            "tokens": 357,
+            "prompt_tokens": 1984,
+            "cache_n": 0,
+            "wall": 9.4787,
+            "stop": "stop"
+          },
+          {
+            "request_sha": "ab22c0343491d832bebbd9e6f94f98cf04037c416e5d7827364f6a72d5992e26",
+            "tokens": 725,
+            "prompt_tokens": 2826,
+            "cache_n": 0,
+            "wall": 15.2426,
+            "stop": "stop"
+          }
+        ],
+        "resolved": false,
+        "FAIL_TO_PASS": 0,
+        "PASS_TO_PASS": 49,
+        "observed": 2,
+        "patch_sha": "89dbfa7728b255a50d64d404d8df5d4ffabb59c4cc685ea22f8e9e362aa04b04",
+        "grade_seconds": 5.3085
+      },
+      "code6": {
+        "profile": "code6",
+        "task": "sphinx-doc__sphinx-7462",
+        "snapshot_sha": "966acf1d20e23e7d4ec7ffde41f4a644c4e70ac6be9a1deebfec06c84d48e698",
+        "elapsed": 24.9318,
+        "opened": [
+          "sphinx/domains/python.py",
+          "sphinx/util/typing.py"
+        ],
+        "paths": [
+          "sphinx/domains/python.py"
+        ],
+        "direct": false,
+        "calls": [
+          {
+            "request_sha": "4f423890fcd9aac00046c7774e6c9a78ca1dda0a8712c703a0ba83adca9605c6",
+            "tokens": 357,
+            "prompt_tokens": 1984,
+            "cache_n": 0,
+            "wall": 9.5221,
+            "stop": "stop"
+          },
+          {
+            "request_sha": "ab22c0343491d832bebbd9e6f94f98cf04037c416e5d7827364f6a72d5992e26",
+            "tokens": 725,
+            "prompt_tokens": 2826,
+            "cache_n": 0,
+            "wall": 15.2595,
+            "stop": "stop"
+          }
+        ],
+        "resolved": false,
+        "FAIL_TO_PASS": 0,
+        "PASS_TO_PASS": 49,
+        "observed": 2,
+        "patch_sha": "89dbfa7728b255a50d64d404d8df5d4ffabb59c4cc685ea22f8e9e362aa04b04",
+        "grade_seconds": 5.9036
+      },
+      "direct": {
+        "profile": "direct",
+        "task": "sphinx-doc__sphinx-7462",
+        "snapshot_sha": "966acf1d20e23e7d4ec7ffde41f4a644c4e70ac6be9a1deebfec06c84d48e698",
+        "elapsed": 7.3716,
+        "opened": [
+          "sphinx/domains/python.py",
+          "sphinx/util/typing.py"
+        ],
+        "paths": [
+          "sphinx/domains/python.py"
+        ],
+        "direct": false,
+        "calls": [
+          {
+            "request_sha": "4f423890fcd9aac00046c7774e6c9a78ca1dda0a8712c703a0ba83adca9605c6",
+            "tokens": 18,
+            "prompt_tokens": 1987,
+            "cache_n": 0,
+            "wall": 2.123,
+            "stop": "stop"
+          },
+          {
+            "request_sha": "967e8fd0caa14b60feed34efdb4b641281195f5ff260c2c98c42a46dcca0e735",
+            "tokens": 294,
+            "prompt_tokens": 3419,
+            "cache_n": 0,
+            "wall": 5.0962,
+            "stop": "stop"
+          }
+        ],
+        "resolved": false,
+        "FAIL_TO_PASS": 0,
+        "PASS_TO_PASS": 49,
+        "observed": 2,
+        "patch_sha": "89dbfa7728b255a50d64d404d8df5d4ffabb59c4cc685ea22f8e9e362aa04b04",
+        "grade_seconds": 5.1209
+      },
+      "direct-repeat": {
+        "profile": "direct-repeat",
+        "task": "sphinx-doc__sphinx-7462",
+        "snapshot_sha": "966acf1d20e23e7d4ec7ffde41f4a644c4e70ac6be9a1deebfec06c84d48e698",
+        "elapsed": 7.3522,
+        "opened": [
+          "sphinx/domains/python.py",
+          "sphinx/util/typing.py"
+        ],
+        "paths": [
+          "sphinx/domains/python.py"
+        ],
+        "direct": false,
+        "calls": [
+          {
+            "request_sha": "4f423890fcd9aac00046c7774e6c9a78ca1dda0a8712c703a0ba83adca9605c6",
+            "tokens": 18,
+            "prompt_tokens": 1987,
+            "cache_n": 0,
+            "wall": 2.1174,
+            "stop": "stop"
+          },
+          {
+            "request_sha": "967e8fd0caa14b60feed34efdb4b641281195f5ff260c2c98c42a46dcca0e735",
+            "tokens": 294,
+            "prompt_tokens": 3419,
+            "cache_n": 0,
+            "wall": 5.0876,
+            "stop": "stop"
+          }
+        ],
+        "resolved": false,
+        "FAIL_TO_PASS": 0,
+        "PASS_TO_PASS": 49,
+        "observed": 2,
+        "patch_sha": "89dbfa7728b255a50d64d404d8df5d4ffabb59c4cc685ea22f8e9e362aa04b04",
+        "grade_seconds": 5.2583
+      },
+      "guided": {
+        "profile": "guided",
+        "task": "sphinx-doc__sphinx-7462",
+        "snapshot_sha": "5b81b56154b15245d0dac1f67f3a6a86689cb383ec04d3d5b9a579f58a8b341e",
+        "elapsed": 11.9036,
+        "opened": [
+          "sphinx/domains/python.py"
+        ],
+        "paths": [
+          "sphinx/domains/python.py"
+        ],
+        "direct": true,
+        "calls": [
+          {
+            "request_sha": "1e915bb965f6aed28aa2d9694e4b31b4a185a6a08b75c06c1c8ac262be19ae14",
+            "tokens": 662,
+            "prompt_tokens": 1818,
+            "cache_n": 0,
+            "wall": 11.7748,
+            "stop": "stop"
+          }
+        ],
+        "resolved": false,
+        "FAIL_TO_PASS": 1,
+        "PASS_TO_PASS": 49,
+        "observed": 2,
+        "patch_sha": "1a86dda0af8d9c482fdaf22058fb6b9e7ee55d4cb2fcd0dac2e4b8b3e112754f",
+        "grade_seconds": 5.6038
+      }
+    }
+  },
+  {
+    "task": "sphinx-doc__sphinx-7889",
+    "dataset": "a45b1fe4e2f0c8390b2b2938ac83e92ed5979000856808f3679c07812e9e6dcd",
+    "control": {
+      "base": {
+        "resolved": false,
+        "FAIL_TO_PASS": 0,
+        "PASS_TO_PASS": 5,
+        "observed": 1
+      },
+      "gold": {
+        "resolved": true,
+        "FAIL_TO_PASS": 1,
+        "PASS_TO_PASS": 5,
+        "observed": 1
+      },
+      "image": "swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-7889@sha256:57a4cf422e77ed0fa7993c550ce5f7e36e40b455ca8842baa9974ae0b9aeeed3"
+    },
+    "locations": [
+      "sphinx/ext/autodoc/mock.py:71"
+    ],
+    "runs": {
+      "fast": {
+        "profile": "fast",
+        "task": "sphinx-doc__sphinx-7889",
+        "snapshot_sha": "a07598b953d4b4e64c93b47923a37a57df8bb5b306fb6d4074636773beb21607",
+        "elapsed": 6.3686,
+        "opened": [],
+        "paths": [],
+        "direct": false,
+        "calls": [
+          {
+            "request_sha": "e8bd9d4dfedfcd1d870228d71c24ec2bd57a39d05f5ea6ac3b245daf822d306d",
+            "tokens": 69,
+            "prompt_tokens": 2179,
+            "cache_n": 0,
+            "wall": 3.2355,
+            "stop": "stop"
+          },
+          {
+            "request_sha": "03f414bf25e96d288bd00e45040fcfba127c94dab0f4970c9dd07c49dda44e0a",
+            "tokens": 63,
+            "prompt_tokens": 2205,
+            "cache_n": 0,
+            "wall": 2.9772,
+            "stop": "stop"
+          }
+        ],
+        "resolved": false,
+        "error": "Use only path:line from the search results, one per line.",
+        "patch_sha": null,
+        "grade_seconds": 0
+      },
+      "code6": {
+        "profile": "code6",
+        "task": "sphinx-doc__sphinx-7889",
+        "snapshot_sha": "a07598b953d4b4e64c93b47923a37a57df8bb5b306fb6d4074636773beb21607",
+        "elapsed": 6.3673,
+        "opened": [],
+        "paths": [],
+        "direct": false,
+        "calls": [
+          {
+            "request_sha": "e8bd9d4dfedfcd1d870228d71c24ec2bd57a39d05f5ea6ac3b245daf822d306d",
+            "tokens": 69,
+            "prompt_tokens": 2179,
+            "cache_n": 0,
+            "wall": 3.2496,
+            "stop": "stop"
+          },
+          {
+            "request_sha": "03f414bf25e96d288bd00e45040fcfba127c94dab0f4970c9dd07c49dda44e0a",
+            "tokens": 63,
+            "prompt_tokens": 2205,
+            "cache_n": 0,
+            "wall": 2.9861,
+            "stop": "stop"
+          }
+        ],
+        "resolved": false,
+        "error": "Use only path:line from the search results, one per line.",
+        "patch_sha": null,
+        "grade_seconds": 0
+      },
+      "direct": {
+        "profile": "direct",
+        "task": "sphinx-doc__sphinx-7889",
+        "snapshot_sha": "a07598b953d4b4e64c93b47923a37a57df8bb5b306fb6d4074636773beb21607",
+        "elapsed": 5.8892,
+        "opened": [
+          "sphinx/ext/autodoc/mock.py"
+        ],
+        "paths": [
+          "sphinx/ext/autodoc/mock.py"
+        ],
+        "direct": false,
+        "calls": [
+          {
+            "request_sha": "e8bd9d4dfedfcd1d870228d71c24ec2bd57a39d05f5ea6ac3b245daf822d306d",
+            "tokens": 11,
+            "prompt_tokens": 2182,
+            "cache_n": 0,
+            "wall": 2.2137,
+            "stop": "stop"
+          },
+          {
+            "request_sha": "5182c2cc48bc8a48189b6ec1b4e0571e753ed8965875b4cbd9be5a8bbdcd3214",
+            "tokens": 260,
+            "prompt_tokens": 1711,
+            "cache_n": 0,
+            "wall": 3.5489,
+            "stop": "stop"
+          }
+        ],
+        "resolved": true,
+        "FAIL_TO_PASS": 1,
+        "PASS_TO_PASS": 5,
+        "observed": 1,
+        "patch_sha": "ab61e0fd07047c62b970bd66442298f3b68b5b6c9dd79fc127bdb2b3fb121a7f",
+        "grade_seconds": 4.2663
+      },
+      "direct-repeat": {
+        "profile": "direct-repeat",
+        "task": "sphinx-doc__sphinx-7889",
+        "snapshot_sha": "a07598b953d4b4e64c93b47923a37a57df8bb5b306fb6d4074636773beb21607",
+        "elapsed": 5.9066,
+        "opened": [
+          "sphinx/ext/autodoc/mock.py"
+        ],
+        "paths": [
+          "sphinx/ext/autodoc/mock.py"
+        ],
+        "direct": false,
+        "calls": [
+          {
+            "request_sha": "e8bd9d4dfedfcd1d870228d71c24ec2bd57a39d05f5ea6ac3b245daf822d306d",
+            "tokens": 11,
+            "prompt_tokens": 2182,
+            "cache_n": 0,
+            "wall": 2.2072,
+            "stop": "stop"
+          },
+          {
+            "request_sha": "5182c2cc48bc8a48189b6ec1b4e0571e753ed8965875b4cbd9be5a8bbdcd3214",
+            "tokens": 260,
+            "prompt_tokens": 1711,
+            "cache_n": 0,
+            "wall": 3.5645,
+            "stop": "stop"
+          }
+        ],
+        "resolved": true,
+        "FAIL_TO_PASS": 1,
+        "PASS_TO_PASS": 5,
+        "observed": 1,
+        "patch_sha": "ab61e0fd07047c62b970bd66442298f3b68b5b6c9dd79fc127bdb2b3fb121a7f",
+        "grade_seconds": 4.0379
+      },
+      "guided": {
+        "profile": "guided",
+        "task": "sphinx-doc__sphinx-7889",
+        "snapshot_sha": "251fe7e2b85ffcd2cf09fd9d68cbf42325e0fa4d25c3eac07d196506d0156607",
+        "elapsed": 12.5113,
+        "opened": [
+          "sphinx/ext/autodoc/mock.py"
+        ],
+        "paths": [
+          "sphinx/ext/autodoc/mock.py"
+        ],
+        "direct": true,
+        "calls": [
+          {
+            "request_sha": "5182c2cc48bc8a48189b6ec1b4e0571e753ed8965875b4cbd9be5a8bbdcd3214",
+            "tokens": 675,
+            "prompt_tokens": 1708,
+            "cache_n": 0,
+            "wall": 12.384,
+            "stop": "stop"
+          }
+        ],
+        "resolved": true,
+        "FAIL_TO_PASS": 1,
+        "PASS_TO_PASS": 5,
+        "observed": 1,
+        "patch_sha": "8ae7d1c53b25d43812bf7d46c1194fa51521eb882ac369ad22f8e8db71d79de7",
+        "grade_seconds": 4.2353
+      }
+    }
+  },
+  {
+    "task": "sphinx-doc__sphinx-7910",
+    "dataset": "a45b1fe4e2f0c8390b2b2938ac83e92ed5979000856808f3679c07812e9e6dcd",
+    "control": {
+      "base": {
+        "resolved": false,
+        "FAIL_TO_PASS": 0,
+        "PASS_TO_PASS": 16,
+        "observed": 1
+      },
+      "gold": {
+        "resolved": true,
+        "FAIL_TO_PASS": 1,
+        "PASS_TO_PASS": 16,
+        "observed": 1
+      },
+      "image": "swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-7910@sha256:6fdaa2813b52f3878a7c0c8b9bc3241ff8e948d04ae6885cf7983ed0a7543f2c"
+    },
+    "locations": [],
+    "runs": {
+      "fast": {
+        "profile": "fast",
+        "task": "sphinx-doc__sphinx-7910",
+        "snapshot_sha": "f38e1d2514663b5ba19d9b21fecbd56c7b01164919b092f86ba6e1e14e16397f",
+        "elapsed": 20.3048,
+        "opened": [
+          "sphinx/ext/napoleon/__init__.py"
+        ],
+        "paths": [
+          "sphinx/ext/napoleon/__init__.py"
+        ],
+        "direct": false,
+        "calls": [
+          {
+            "request_sha": "2efbea25ce37b520c20f13ab881d10265c6dab9d6b79304882f870047b088d8f",
+            "tokens": 298,
+            "prompt_tokens": 2075,
+            "cache_n": 0,
+            "wall": 8.0314,
+            "stop": "stop"
+          },
+          {
+            "request_sha": "0018e725d5c3ba6c38203aeea85f2ffe0b89edc8d004c516323e303fd4fb27ef",
+            "tokens": 660,
+            "prompt_tokens": 4439,
+            "cache_n": 0,
+            "wall": 12.1128,
+            "stop": "stop"
+          }
+        ],
+        "resolved": true,
+        "FAIL_TO_PASS": 1,
+        "PASS_TO_PASS": 16,
+        "observed": 1,
+        "patch_sha": "c0dd47a1a861b7b257d73452580e194adfc894f655ccb1c80f4f5add4ee91146",
+        "grade_seconds": 3.9999
+      },
+      "code6": {
+        "profile": "code6",
+        "task": "sphinx-doc__sphinx-7910",
+        "snapshot_sha": "f38e1d2514663b5ba19d9b21fecbd56c7b01164919b092f86ba6e1e14e16397f",
+        "elapsed": 20.2802,
+        "opened": [
+          "sphinx/ext/napoleon/__init__.py"
+        ],
+        "paths": [
+          "sphinx/ext/napoleon/__init__.py"
+        ],
+        "direct": false,
+        "calls": [
+          {
+            "request_sha": "2efbea25ce37b520c20f13ab881d10265c6dab9d6b79304882f870047b088d8f",
+            "tokens": 298,
+            "prompt_tokens": 2075,
+            "cache_n": 0,
+            "wall": 8.0286,
+            "stop": "stop"
+          },
+          {
+            "request_sha": "0018e725d5c3ba6c38203aeea85f2ffe0b89edc8d004c516323e303fd4fb27ef",
+            "tokens": 660,
+            "prompt_tokens": 4439,
+            "cache_n": 0,
+            "wall": 12.1274,
+            "stop": "stop"
+          }
+        ],
+        "resolved": true,
+        "FAIL_TO_PASS": 1,
+        "PASS_TO_PASS": 16,
+        "observed": 1,
+        "patch_sha": "c0dd47a1a861b7b257d73452580e194adfc894f655ccb1c80f4f5add4ee91146",
+        "grade_seconds": 7.9098
+      },
+      "direct": {
+        "profile": "direct",
+        "task": "sphinx-doc__sphinx-7910",
+        "snapshot_sha": "f38e1d2514663b5ba19d9b21fecbd56c7b01164919b092f86ba6e1e14e16397f",
+        "elapsed": 7.9251,
+        "opened": [
+          "sphinx/ext/napoleon/__init__.py"
+        ],
+        "paths": [
+          "sphinx/ext/napoleon/__init__.py"
+        ],
+        "direct": false,
+        "calls": [
+          {
+            "request_sha": "2efbea25ce37b520c20f13ab881d10265c6dab9d6b79304882f870047b088d8f",
+            "tokens": 14,
+            "prompt_tokens": 2078,
+            "cache_n": 0,
+            "wall": 2.1134,
+            "stop": "stop"
+          },
+          {
+            "request_sha": "0018e725d5c3ba6c38203aeea85f2ffe0b89edc8d004c516323e303fd4fb27ef",
+            "tokens": 321,
+            "prompt_tokens": 4442,
+            "cache_n": 0,
+            "wall": 5.6775,
+            "stop": "stop"
+          }
+        ],
+        "resolved": true,
+        "FAIL_TO_PASS": 1,
+        "PASS_TO_PASS": 16,
+        "observed": 1,
+        "patch_sha": "6cb1cb20c0a6dc4fe06aea0f69e61aeeb122cb4cb7762ac9335abb33a161b11a",
+        "grade_seconds": 4.2762
+      },
+      "direct-repeat": {
+        "profile": "direct-repeat",
+        "task": "sphinx-doc__sphinx-7910",
+        "snapshot_sha": "f38e1d2514663b5ba19d9b21fecbd56c7b01164919b092f86ba6e1e14e16397f",
+        "elapsed": 7.9235,
+        "opened": [
+          "sphinx/ext/napoleon/__init__.py"
+        ],
+        "paths": [
+          "sphinx/ext/napoleon/__init__.py"
+        ],
+        "direct": false,
+        "calls": [
+          {
+            "request_sha": "2efbea25ce37b520c20f13ab881d10265c6dab9d6b79304882f870047b088d8f",
+            "tokens": 14,
+            "prompt_tokens": 2078,
+            "cache_n": 0,
+            "wall": 2.113,
+            "stop": "stop"
+          },
+          {
+            "request_sha": "0018e725d5c3ba6c38203aeea85f2ffe0b89edc8d004c516323e303fd4fb27ef",
+            "tokens": 321,
+            "prompt_tokens": 4442,
+            "cache_n": 0,
+            "wall": 5.6837,
+            "stop": "stop"
+          }
+        ],
+        "resolved": true,
+        "FAIL_TO_PASS": 1,
+        "PASS_TO_PASS": 16,
+        "observed": 1,
+        "patch_sha": "6cb1cb20c0a6dc4fe06aea0f69e61aeeb122cb4cb7762ac9335abb33a161b11a",
+        "grade_seconds": 4.0439
+      }
+    }
+  },
+  {
+    "task": "django__django-10999",
+    "dataset": "a45b1fe4e2f0c8390b2b2938ac83e92ed5979000856808f3679c07812e9e6dcd",
+    "control": {
+      "base": {
+        "resolved": false,
+        "FAIL_TO_PASS": 0,
+        "PASS_TO_PASS": 10,
+        "observed": 0
+      },
+      "gold": {
+        "resolved": true,
+        "FAIL_TO_PASS": 2,
+        "PASS_TO_PASS": 10,
+        "observed": 2
+      },
+      "image": "swebench/sweb.eval.x86_64.django_1776_django-10999@sha256:22a35ae325dc5abdd397b1d474d66aad62da6d23c4e9c8763478e82bcf63af7b"
+    },
+    "original_sha": "fbfa8161132f6300b9c3b266d1c0b42c4017e7051fe086ee16d39dd7c130dec1",
+    "omissions": [],
+    "runs": {
+      "compact": {
+        "profile": "compact",
+        "task": "django__django-10999",
+        "snapshot_sha": "ab0a5505e52300de5bc17e005deb6a59fe11d1b398fa70805e9493b44e839c6f",
+        "elapsed": 39.0894,
+        "opened": [
+          "django/utils/dateparse.py"
+        ],
+        "paths": [],
+        "direct": true,
+        "calls": [
+          {
+            "request_sha": "d4a5f5c35c4a96055ee5b0f64b886b7541ca486846e3afd16efd8dca8e885604",
+            "tokens": 1536,
+            "prompt_tokens": 2103,
+            "cache_n": 0,
+            "wall": 39.0694,
+            "stop": "length"
+          }
+        ],
+        "resolved": false,
+        "error": "Answer truncated.",
+        "patch_sha": null,
+        "grade_seconds": 0
+      },
+      "compact-direct": {
+        "profile": "compact-direct",
+        "task": "django__django-10999",
+        "snapshot_sha": "ab0a5505e52300de5bc17e005deb6a59fe11d1b398fa70805e9493b44e839c6f",
+        "elapsed": 5.0076,
+        "opened": [
+          "django/utils/dateparse.py"
+        ],
+        "paths": [
+          "django/utils/dateparse.py"
+        ],
+        "direct": true,
+        "calls": [
+          {
+            "request_sha": "d4a5f5c35c4a96055ee5b0f64b886b7541ca486846e3afd16efd8dca8e885604",
+            "tokens": 495,
+            "prompt_tokens": 2106,
+            "cache_n": 0,
+            "wall": 4.9709,
+            "stop": "stop"
+          }
+        ],
+        "resolved": false,
+        "FAIL_TO_PASS": 0,
+        "PASS_TO_PASS": 10,
+        "observed": 0,
+        "patch_sha": "7d4934a3875bc9b7e10f2b4acab35d0d14f058a585b8d5f1499bab820cf21391",
+        "grade_seconds": 19.9332
+      },
+      "direct": {
+        "profile": "direct",
+        "task": "django__django-10999",
+        "snapshot_sha": "f96ff9bfacd07d54054b633bd8269e3538af20d2378b58a919171231337b9713",
+        "elapsed": 3.2933,
+        "opened": [
+          "django/utils/dateparse.py"
+        ],
+        "paths": [
+          "django/utils/dateparse.py"
+        ],
+        "direct": true,
+        "calls": [
+          {
+            "request_sha": "db5e592a73d8ecd4ad4e546b5a91ad796453c58e45760957c2fc4da85aef0093",
+            "tokens": 238,
+            "prompt_tokens": 1913,
+            "cache_n": 0,
+            "wall": 3.1424,
+            "stop": "stop"
+          }
+        ],
+        "resolved": false,
+        "FAIL_TO_PASS": 0,
+        "PASS_TO_PASS": 10,
+        "observed": 0,
+        "patch_sha": "fbfa8161132f6300b9c3b266d1c0b42c4017e7051fe086ee16d39dd7c130dec1",
+        "grade_seconds": 15.2649
+      },
+      "direct-repeat": {
+        "profile": "direct-repeat",
+        "task": "django__django-10999",
+        "snapshot_sha": "f96ff9bfacd07d54054b633bd8269e3538af20d2378b58a919171231337b9713",
+        "elapsed": 3.3131,
+        "opened": [
+          "django/utils/dateparse.py"
+        ],
+        "paths": [
+          "django/utils/dateparse.py"
+        ],
+        "direct": true,
+        "calls": [
+          {
+            "request_sha": "db5e592a73d8ecd4ad4e546b5a91ad796453c58e45760957c2fc4da85aef0093",
+            "tokens": 238,
+            "prompt_tokens": 1913,
+            "cache_n": 0,
+            "wall": 3.1652,
+            "stop": "stop"
+          }
+        ],
+        "resolved": false,
+        "FAIL_TO_PASS": 0,
+        "PASS_TO_PASS": 10,
+        "observed": 0,
+        "patch_sha": "fbfa8161132f6300b9c3b266d1c0b42c4017e7051fe086ee16d39dd7c130dec1",
+        "grade_seconds": 21.1213
+      }
+    }
+  },
+  {
+    "task": "django__django-11119",
+    "dataset": "a45b1fe4e2f0c8390b2b2938ac83e92ed5979000856808f3679c07812e9e6dcd",
+    "control": {
+      "base": {
+        "resolved": false,
+        "FAIL_TO_PASS": 0,
+        "PASS_TO_PASS": 7,
+        "observed": 1
+      },
+      "gold": {
+        "resolved": true,
+        "FAIL_TO_PASS": 1,
+        "PASS_TO_PASS": 7,
+        "observed": 1
+      },
+      "image": "swebench/sweb.eval.x86_64.django_1776_django-11119@sha256:19e88bd69fb66bbf1b1ee7502c185fd074726eebf384f4c5334135acc9a297f3"
+    },
+    "runs": {
+      "direct": {
+        "profile": "direct",
+        "task": "django__django-11119",
+        "snapshot_sha": "86a8a3b0e049916c2baf5ec5b05f5e9e22339be0cfd08cd34b6bcafd24acb757",
+        "elapsed": 2.6323,
+        "opened": [
+          "django/template/engine.py",
+          "django/template/loader.py"
+        ],
+        "paths": [
+          "django/template/engine.py"
+        ],
+        "direct": true,
+        "calls": [
+          {
+            "request_sha": "a2e0a3f555a99a71af14a9de797cd7ff231498543d444c102fae7c5b2436ca7f",
+            "tokens": 133,
+            "prompt_tokens": 1526,
+            "cache_n": 0,
+            "wall": 2.4949,
+            "stop": "stop"
+          }
+        ],
+        "resolved": true,
+        "FAIL_TO_PASS": 1,
+        "PASS_TO_PASS": 7,
+        "observed": 1,
+        "patch_sha": "7c5f2d506e2f9a3acd12d6066ffd2d15d0254cd9856082d8bddb9a0eff5556d7",
+        "grade_seconds": 15.26
+      },
+      "direct-repeat": {
+        "profile": "direct-repeat",
+        "task": "django__django-11119",
+        "snapshot_sha": "86a8a3b0e049916c2baf5ec5b05f5e9e22339be0cfd08cd34b6bcafd24acb757",
+        "elapsed": 2.6332,
+        "opened": [
+          "django/template/engine.py",
+          "django/template/loader.py"
+        ],
+        "paths": [
+          "django/template/engine.py"
+        ],
+        "direct": true,
+        "calls": [
+          {
+            "request_sha": "a2e0a3f555a99a71af14a9de797cd7ff231498543d444c102fae7c5b2436ca7f",
+            "tokens": 133,
+            "prompt_tokens": 1526,
+            "cache_n": 0,
+            "wall": 2.503,
+            "stop": "stop"
+          }
+        ],
+        "resolved": true,
+        "FAIL_TO_PASS": 1,
+        "PASS_TO_PASS": 7,
+        "observed": 1,
+        "patch_sha": "7c5f2d506e2f9a3acd12d6066ffd2d15d0254cd9856082d8bddb9a0eff5556d7",
+        "grade_seconds": 18.6667
+      }
+    }
+  },
+  {
+    "task": "django__django-11133",
+    "dataset": "a45b1fe4e2f0c8390b2b2938ac83e92ed5979000856808f3679c07812e9e6dcd",
+    "control": {
+      "base": {
+        "resolved": false,
+        "FAIL_TO_PASS": 0,
+        "PASS_TO_PASS": 64,
+        "observed": 1
+      },
+      "gold": {
+        "resolved": true,
+        "FAIL_TO_PASS": 1,
+        "PASS_TO_PASS": 64,
+        "observed": 1
+      },
+      "image": "swebench/sweb.eval.x86_64.django_1776_django-11133@sha256:914093363dbe12def92c5d36e9bdc5270cce5ed0aa6f3daad8bc4ef0389c29bf"
+    },
+    "runs": {
+      "direct": {
+        "profile": "direct",
+        "task": "django__django-11133",
+        "snapshot_sha": "7adef822681cce56f3a0b603f397fefb2028f602de8233d1719fa67be742c5d6",
+        "elapsed": 6.2095,
+        "opened": [
+          "django/http/response.py"
+        ],
+        "paths": [
+          "django/http/response.py"
+        ],
+        "direct": true,
+        "calls": [
+          {
+            "request_sha": "c7688a44295d82e74d92aca152a032ddba5574048f288c3e1a6086d336959384",
+            "tokens": 203,
+            "prompt_tokens": 4771,
+            "cache_n": 0,
+            "wall": 6.0537,
+            "stop": "stop"
+          }
+        ],
+        "resolved": true,
+        "FAIL_TO_PASS": 1,
+        "PASS_TO_PASS": 64,
+        "observed": 1,
+        "patch_sha": "7f4abb74fe6a00699e8d93a8142c963002afba981179bfc127dbd0aa894afc10",
+        "grade_seconds": 16.1095
+      },
+      "direct-repeat": {
+        "profile": "direct-repeat",
+        "task": "django__django-11133",
+        "snapshot_sha": "7adef822681cce56f3a0b603f397fefb2028f602de8233d1719fa67be742c5d6",
+        "elapsed": 6.2109,
+        "opened": [
+          "django/http/response.py"
+        ],
+        "paths": [
+          "django/http/response.py"
+        ],
+        "direct": true,
+        "calls": [
+          {
+            "request_sha": "c7688a44295d82e74d92aca152a032ddba5574048f288c3e1a6086d336959384",
+            "tokens": 203,
+            "prompt_tokens": 4771,
+            "cache_n": 0,
+            "wall": 6.0438,
+            "stop": "stop"
+          }
+        ],
+        "resolved": true,
+        "FAIL_TO_PASS": 1,
+        "PASS_TO_PASS": 64,
+        "observed": 1,
+        "patch_sha": "7f4abb74fe6a00699e8d93a8142c963002afba981179bfc127dbd0aa894afc10",
+        "grade_seconds": 21.5061
+      }
+    }
+  },
+  {
+    "task": "pytest-dev__pytest-5262",
+    "dataset": "a45b1fe4e2f0c8390b2b2938ac83e92ed5979000856808f3679c07812e9e6dcd",
+    "control": {
+      "base": {
+        "resolved": false,
+        "FAIL_TO_PASS": 0,
+        "PASS_TO_PASS": 108,
+        "observed": 1
+      },
+      "gold": {
+        "resolved": true,
+        "FAIL_TO_PASS": 1,
+        "PASS_TO_PASS": 108,
+        "observed": 1
+      },
+      "image": "swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-5262@sha256:0d6480e4b7519e81cdc8359fedfeb5389e1949f31a8bc9da7869b0d66a7ce2a4"
+    },
+    "runs": {
+      "direct": {
+        "profile": "direct",
+        "task": "pytest-dev__pytest-5262",
+        "snapshot_sha": "3f9d0325ad2cba7ab1330c060df6e1534835d1bec476f75d4e1e042e7e9371fd",
+        "elapsed": 8.8807,
+        "opened": [
+          "src/_pytest/capture.py"
+        ],
+        "paths": [
+          "src/_pytest/capture.py"
+        ],
+        "direct": true,
+        "calls": [
+          {
+            "request_sha": "cdf33b559dea06b6660ccfc9fac4f512405235208df0b690828a81c346b55c55",
+            "tokens": 162,
+            "prompt_tokens": 7704,
+            "cache_n": 0,
+            "wall": 8.7945,
+            "stop": "stop"
+          }
+        ],
+        "resolved": true,
+        "FAIL_TO_PASS": 1,
+        "PASS_TO_PASS": 108,
+        "observed": 1,
+        "patch_sha": "5a3c01d6145ef9b1b7d550455154d8a19cdff33906d632bad7bede159d540842",
+        "grade_seconds": 12.2469
+      },
+      "direct-repeat": {
+        "profile": "direct-repeat",
+        "task": "pytest-dev__pytest-5262",
+        "snapshot_sha": "3f9d0325ad2cba7ab1330c060df6e1534835d1bec476f75d4e1e042e7e9371fd",
+        "elapsed": 8.8691,
+        "opened": [
+          "src/_pytest/capture.py"
+        ],
+        "paths": [
+          "src/_pytest/capture.py"
+        ],
+        "direct": true,
+        "calls": [
+          {
+            "request_sha": "cdf33b559dea06b6660ccfc9fac4f512405235208df0b690828a81c346b55c55",
+            "tokens": 162,
+            "prompt_tokens": 7704,
+            "cache_n": 0,
+            "wall": 8.8039,
+            "stop": "stop"
+          }
+        ],
+        "resolved": true,
+        "FAIL_TO_PASS": 1,
+        "PASS_TO_PASS": 108,
+        "observed": 1,
+        "patch_sha": "5a3c01d6145ef9b1b7d550455154d8a19cdff33906d632bad7bede159d540842",
+        "grade_seconds": 14.2327
+      }
+    }
+  },
+  {
+    "task": "pytest-dev__pytest-6202",
+    "dataset": "a45b1fe4e2f0c8390b2b2938ac83e92ed5979000856808f3679c07812e9e6dcd",
+    "control": {
+      "base": {
+        "resolved": false,
+        "FAIL_TO_PASS": 0,
+        "PASS_TO_PASS": 72,
+        "observed": 1
+      },
+      "gold": {
+        "resolved": true,
+        "FAIL_TO_PASS": 1,
+        "PASS_TO_PASS": 72,
+        "observed": 1
+      },
+      "image": "swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-6202@sha256:d2d9f0bf1ed8a5f50799291be86144768c3f7ad9400482d6dab7f05830f3e226"
+    },
+    "runs": {
+      "direct": {
+        "profile": "direct",
+        "task": "pytest-dev__pytest-6202",
+        "snapshot_sha": "141d8be24ed504ae07aee79d2c61c26d4c8a193e86b0399a313c7b63a9549fb0",
+        "elapsed": 7.8747,
+        "opened": [
+          "src/_pytest/python.py"
+        ],
+        "paths": [
+          "src/_pytest/python.py"
+        ],
+        "direct": false,
+        "calls": [
+          {
+            "request_sha": "fb4fd0d0562f6a48f110c70847176fd7ae0aae2c500da70071e6c5b709b6a741",
+            "tokens": 24,
+            "prompt_tokens": 2123,
+            "cache_n": 0,
+            "wall": 2.4467,
+            "stop": "stop"
+          },
+          {
+            "request_sha": "f32976c64ca756a21c277127b77420e680b41f411181a3548371c5da60d54616",
+            "tokens": 176,
+            "prompt_tokens": 2333,
+            "cache_n": 0,
+            "wall": 5.3239,
+            "stop": "stop"
+          }
+        ],
+        "resolved": true,
+        "FAIL_TO_PASS": 1,
+        "PASS_TO_PASS": 72,
+        "observed": 1,
+        "patch_sha": "fee9f8d6455ba34671f3c0f652f45cb068ad4cfa16b07ee811b3b74ec6dd03e4",
+        "grade_seconds": 5.7062
+      },
+      "direct-repeat": {
+        "profile": "direct-repeat",
+        "task": "pytest-dev__pytest-6202",
+        "snapshot_sha": "141d8be24ed504ae07aee79d2c61c26d4c8a193e86b0399a313c7b63a9549fb0",
+        "elapsed": 7.8174,
+        "opened": [
+          "src/_pytest/python.py"
+        ],
+        "paths": [
+          "src/_pytest/python.py"
+        ],
+        "direct": false,
+        "calls": [
+          {
+            "request_sha": "fb4fd0d0562f6a48f110c70847176fd7ae0aae2c500da70071e6c5b709b6a741",
+            "tokens": 24,
+            "prompt_tokens": 2123,
+            "cache_n": 0,
+            "wall": 2.4339,
+            "stop": "stop"
+          },
+          {
+            "request_sha": "f32976c64ca756a21c277127b77420e680b41f411181a3548371c5da60d54616",
+            "tokens": 176,
+            "prompt_tokens": 2333,
+            "cache_n": 0,
+            "wall": 5.3022,
+            "stop": "stop"
+          }
+        ],
+        "resolved": true,
+        "FAIL_TO_PASS": 1,
+        "PASS_TO_PASS": 72,
+        "observed": 1,
+        "patch_sha": "fee9f8d6455ba34671f3c0f652f45cb068ad4cfa16b07ee811b3b74ec6dd03e4",
+        "grade_seconds": 8.1076
+      }
+    }
+  },
+  {
+    "task": "pytest-dev__pytest-7521",
+    "dataset": "a45b1fe4e2f0c8390b2b2938ac83e92ed5979000856808f3679c07812e9e6dcd",
+    "control": {
+      "base": {
+        "resolved": false,
+        "FAIL_TO_PASS": 0,
+        "PASS_TO_PASS": 125,
+        "observed": 2
+      },
+      "gold": {
+        "resolved": true,
+        "FAIL_TO_PASS": 2,
+        "PASS_TO_PASS": 125,
+        "observed": 2
+      },
+      "image": "swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-7521@sha256:570a5872f1a0250ef52d735285f64dff43ce02ba79f7750e7c4dd9de9c7ebcb5"
+    },
+    "runs": {
+      "direct": {
+        "profile": "direct",
+        "task": "pytest-dev__pytest-7521",
+        "snapshot_sha": "532c9edf128ba5fcee5b3d118b565dd202b31d3c6486fa1678e820ed9a6728c4",
+        "elapsed": 8.4569,
+        "opened": [
+          "src/_pytest/capture.py"
+        ],
+        "paths": [
+          "src/_pytest/capture.py"
+        ],
+        "direct": true,
+        "calls": [
+          {
+            "request_sha": "24e1ae02e741fe097e0308aaece12af25705f573ce78a2df9708fea84c703976",
+            "tokens": 143,
+            "prompt_tokens": 8270,
+            "cache_n": 0,
+            "wall": 8.3726,
+            "stop": "stop"
+          }
+        ],
+        "resolved": true,
+        "FAIL_TO_PASS": 2,
+        "PASS_TO_PASS": 125,
+        "observed": 2,
+        "patch_sha": "1016c4f9ce2f9eb3ca676ad7dbf567d8e36733f642fde06f3e4323c99df8d675",
+        "grade_seconds": 11.2068
+      },
+      "direct-repeat": {
+        "profile": "direct-repeat",
+        "task": "pytest-dev__pytest-7521",
+        "snapshot_sha": "532c9edf128ba5fcee5b3d118b565dd202b31d3c6486fa1678e820ed9a6728c4",
+        "elapsed": 8.4304,
+        "opened": [
+          "src/_pytest/capture.py"
+        ],
+        "paths": [
+          "src/_pytest/capture.py"
+        ],
+        "direct": true,
+        "calls": [
+          {
+            "request_sha": "24e1ae02e741fe097e0308aaece12af25705f573ce78a2df9708fea84c703976",
+            "tokens": 143,
+            "prompt_tokens": 8270,
+            "cache_n": 0,
+            "wall": 8.3651,
+            "stop": "stop"
+          }
+        ],
+        "resolved": true,
+        "FAIL_TO_PASS": 2,
+        "PASS_TO_PASS": 125,
+        "observed": 2,
+        "patch_sha": "1016c4f9ce2f9eb3ca676ad7dbf567d8e36733f642fde06f3e4323c99df8d675",
+        "grade_seconds": 14.5073
+      }
+    }
+  },
+  {
+    "task": "django__django-15103",
+    "dataset": "a45b1fe4e2f0c8390b2b2938ac83e92ed5979000856808f3679c07812e9e6dcd",
+    "control": {
+      "base": {
+        "resolved": false,
+        "FAIL_TO_PASS": 0,
+        "PASS_TO_PASS": 17,
+        "observed": 2
+      },
+      "gold": {
+        "resolved": true,
+        "FAIL_TO_PASS": 2,
+        "PASS_TO_PASS": 17,
+        "observed": 2
+      },
+      "image": "swebench/sweb.eval.x86_64.django_1776_django-15103@sha256:4e1908be32bad8b1c12edad8ad657bc0b811c0de5104f4366dac1585f0c6110e"
+    },
+    "runs": {
+      "direct": {
+        "profile": "direct",
+        "task": "django__django-15103",
+        "snapshot_sha": "c85530cf23b867e97f750043a37866c1f7802604baa16cca44ca19f748ca5847",
+        "elapsed": 4.9658,
+        "opened": [
+          "django/template/defaultfilters.py",
+          "django/utils/html.py"
+        ],
+        "paths": [
+          "django/template/defaultfilters.py",
+          "django/utils/html.py"
+        ],
+        "direct": true,
+        "calls": [
+          {
+            "request_sha": "c568e4a4186cfc77f85360ec5dff79341155545dd75524e5e535782a0725f5dd",
+            "tokens": 394,
+            "prompt_tokens": 2585,
+            "cache_n": 0,
+            "wall": 4.8088,
+            "stop": "stop"
+          }
+        ],
+        "resolved": true,
+        "FAIL_TO_PASS": 2,
+        "PASS_TO_PASS": 17,
+        "observed": 2,
+        "patch_sha": "2eb594c04d96c3082677c49d62b2ef385d3d202c8731a7a3157562b6fe90e83d",
+        "grade_seconds": 5.1676
+      },
+      "direct-repeat": {
+        "profile": "direct-repeat",
+        "task": "django__django-15103",
+        "snapshot_sha": "c85530cf23b867e97f750043a37866c1f7802604baa16cca44ca19f748ca5847",
+        "elapsed": 4.9444,
+        "opened": [
+          "django/template/defaultfilters.py",
+          "django/utils/html.py"
+        ],
+        "paths": [
+          "django/template/defaultfilters.py",
+          "django/utils/html.py"
+        ],
+        "direct": true,
+        "calls": [
+          {
+            "request_sha": "c568e4a4186cfc77f85360ec5dff79341155545dd75524e5e535782a0725f5dd",
+            "tokens": 394,
+            "prompt_tokens": 2585,
+            "cache_n": 0,
+            "wall": 4.7925,
+            "stop": "stop"
+          }
+        ],
+        "resolved": true,
+        "FAIL_TO_PASS": 2,
+        "PASS_TO_PASS": 17,
+        "observed": 2,
+        "patch_sha": "2eb594c04d96c3082677c49d62b2ef385d3d202c8731a7a3157562b6fe90e83d",
+        "grade_seconds": 5.7235
+      }
+    }
+  },
+  {
+    "task": "django__django-12741",
+    "dataset": "a45b1fe4e2f0c8390b2b2938ac83e92ed5979000856808f3679c07812e9e6dcd",
+    "control": {
+      "base": {
+        "resolved": false,
+        "FAIL_TO_PASS": 0,
+        "PASS_TO_PASS": 67,
+        "observed": 2
+      },
+      "gold": {
+        "resolved": true,
+        "FAIL_TO_PASS": 2,
+        "PASS_TO_PASS": 67,
+        "observed": 2
+      },
+      "image": "swebench/sweb.eval.x86_64.django_1776_django-12741@sha256:08e1eaac3d691871dadda2007635a13170536b6e4897698efb63e2dbcca96452"
+    },
+    "runs": {
+      "direct": {
+        "profile": "direct",
+        "task": "django__django-12741",
+        "snapshot_sha": "de8e0b39e84efaa8e5840599321a7e7e4adc260419e45d3ae7dbe3b8659b9e5c",
+        "elapsed": 6.217,
+        "opened": [
+          "django/db/backends/base/operations.py",
+          "django/core/management/commands/flush.py",
+          "django/test/testcases.py"
+        ],
+        "paths": [
+          "django/core/management/commands/flush.py",
+          "django/db/backends/base/operations.py"
+        ],
+        "direct": false,
+        "calls": [
+          {
+            "request_sha": "a3d296ce0d0d6ba357cce32d28f90ab1f716702d7a250567ebffa483995a0e29",
+            "tokens": 32,
+            "prompt_tokens": 1431,
+            "cache_n": 0,
+            "wall": 1.7625,
+            "stop": "stop"
+          },
+          {
+            "request_sha": "e54520294099e1257c692a7c04b691469353dbe05e0d8bd7ca197b163c185670",
+            "tokens": 148,
+            "prompt_tokens": 3358,
+            "cache_n": 0,
+            "wall": 4.262,
+            "stop": "stop"
+          }
+        ],
+        "resolved": true,
+        "FAIL_TO_PASS": 2,
+        "PASS_TO_PASS": 67,
+        "observed": 2,
+        "patch_sha": "1c3ce9566d9099816c594d1609e45ed538812673e9477d4875111890bc18fce4",
+        "grade_seconds": 15.5709
+      },
+      "direct-repeat": {
+        "profile": "direct-repeat",
+        "task": "django__django-12741",
+        "snapshot_sha": "de8e0b39e84efaa8e5840599321a7e7e4adc260419e45d3ae7dbe3b8659b9e5c",
+        "elapsed": 6.1942,
+        "opened": [
+          "django/db/backends/base/operations.py",
+          "django/core/management/commands/flush.py",
+          "django/test/testcases.py"
+        ],
+        "paths": [
+          "django/core/management/commands/flush.py",
+          "django/db/backends/base/operations.py"
+        ],
+        "direct": false,
+        "calls": [
+          {
+            "request_sha": "a3d296ce0d0d6ba357cce32d28f90ab1f716702d7a250567ebffa483995a0e29",
+            "tokens": 32,
+            "prompt_tokens": 1431,
+            "cache_n": 0,
+            "wall": 1.7566,
+            "stop": "stop"
+          },
+          {
+            "request_sha": "e54520294099e1257c692a7c04b691469353dbe05e0d8bd7ca197b163c185670",
+            "tokens": 148,
+            "prompt_tokens": 3358,
+            "cache_n": 0,
+            "wall": 4.2437,
+            "stop": "stop"
+          }
+        ],
+        "resolved": true,
+        "FAIL_TO_PASS": 2,
+        "PASS_TO_PASS": 67,
+        "observed": 2,
+        "patch_sha": "1c3ce9566d9099816c594d1609e45ed538812673e9477d4875111890bc18fce4",
+        "grade_seconds": 24.7694
+      }
+    }
+  },
+  {
+    "task": "django__django-13512",
+    "dataset": "a45b1fe4e2f0c8390b2b2938ac83e92ed5979000856808f3679c07812e9e6dcd",
+    "control": {
+      "base": {
+        "resolved": false,
+        "FAIL_TO_PASS": 0,
+        "PASS_TO_PASS": 32,
+        "observed": 1
+      },
+      "gold": {
+        "resolved": true,
+        "FAIL_TO_PASS": 3,
+        "PASS_TO_PASS": 32,
+        "observed": 3
+      },
+      "image": "swebench/sweb.eval.x86_64.django_1776_django-13512@sha256:730eab5b64c03ed8e8c94064da483db36fbd79d2465ffa98809acc6282bcfd82"
+    },
+    "runs": {
+      "direct": {
+        "profile": "direct",
+        "task": "django__django-13512",
+        "snapshot_sha": "72220c5ff8f2d508671d2b229879790f8cc658bfc569c0ac748a8aa702453d69",
+        "elapsed": 4.9515,
+        "opened": [
+          "django/forms/fields.py",
+          "django/db/models/fields/json.py"
+        ],
+        "paths": [
+          "django/forms/fields.py"
+        ],
+        "direct": false,
+        "calls": [
+          {
+            "request_sha": "71792474f5b49061cd1975a28f5299208b6d0ed3555cb9299c250b5bf7e2123d",
+            "tokens": 19,
+            "prompt_tokens": 1513,
+            "cache_n": 0,
+            "wall": 1.796,
+            "stop": "stop"
+          },
+          {
+            "request_sha": "f7e6f069c2a0cc245a9f13ceee90640c8808b21d487837465397987b4fac1298",
+            "tokens": 268,
+            "prompt_tokens": 1760,
+            "cache_n": 0,
+            "wall": 2.9817,
+            "stop": "stop"
+          }
+        ],
+        "resolved": false,
+        "FAIL_TO_PASS": 1,
+        "PASS_TO_PASS": 32,
+        "observed": 1,
+        "patch_sha": "815349b9d04567891acd712bbc878c9b73430360217f6872a59bbe80a43c73e2",
+        "grade_seconds": 16.9808
+      },
+      "direct-repeat": {
+        "profile": "direct-repeat",
+        "task": "django__django-13512",
+        "snapshot_sha": "72220c5ff8f2d508671d2b229879790f8cc658bfc569c0ac748a8aa702453d69",
+        "elapsed": 4.9226,
+        "opened": [
+          "django/forms/fields.py",
+          "django/db/models/fields/json.py"
+        ],
+        "paths": [
+          "django/forms/fields.py"
+        ],
+        "direct": false,
+        "calls": [
+          {
+            "request_sha": "71792474f5b49061cd1975a28f5299208b6d0ed3555cb9299c250b5bf7e2123d",
+            "tokens": 19,
+            "prompt_tokens": 1513,
+            "cache_n": 0,
+            "wall": 1.7933,
+            "stop": "stop"
+          },
+          {
+            "request_sha": "f7e6f069c2a0cc245a9f13ceee90640c8808b21d487837465397987b4fac1298",
+            "tokens": 268,
+            "prompt_tokens": 1760,
+            "cache_n": 0,
+            "wall": 2.9657,
+            "stop": "stop"
+          }
+        ],
+        "resolved": false,
+        "FAIL_TO_PASS": 1,
+        "PASS_TO_PASS": 32,
+        "observed": 1,
+        "patch_sha": "815349b9d04567891acd712bbc878c9b73430360217f6872a59bbe80a43c73e2",
+        "grade_seconds": 23.2784
+      }
+    }
+  },
+  {
+    "task": "pytest-dev__pytest-8399",
+    "dataset": "a45b1fe4e2f0c8390b2b2938ac83e92ed5979000856808f3679c07812e9e6dcd",
+    "control": {
+      "base": {
+        "resolved": false,
+        "FAIL_TO_PASS": 0,
+        "PASS_TO_PASS": 59,
+        "observed": 1
+      },
+      "gold": {
+        "resolved": true,
+        "FAIL_TO_PASS": 1,
+        "PASS_TO_PASS": 59,
+        "observed": 1
+      },
+      "image": "swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-8399@sha256:1403b263348f1da02330634d688ebf8dd61fa69f2c301203c89551889946cb0d"
+    },
+    "original_sha": "9bd3c58f1243810fd329693c1c065d44eefbbd401d6f47267c133c9b0b1796fe",
+    "omissions": [
+      {
+        "resolved": true,
+        "FAIL_TO_PASS": 1,
+        "PASS_TO_PASS": 59,
+        "observed": 1,
+        "patch_sha": "8f1793231b97d6f657716b4ef2cc3660aed2f6ccbe03985b78f4fed4c745a9f2",
+        "elapsed": 8.000254541169852
+      },
+      {
+        "resolved": false,
+        "FAIL_TO_PASS": 0,
+        "PASS_TO_PASS": 58,
+        "observed": 1,
+        "patch_sha": "28c8d35cb305f260443c2be07825ccd118537a5c780afab74a1cd48b5fe026d9",
+        "elapsed": 8.270597291644663
+      }
+    ],
+    "runs": {
+      "compact": {
+        "profile": "compact",
+        "task": "pytest-dev__pytest-8399",
+        "snapshot_sha": "ec7d3f4cc640a5184044318d614364d99659a67e3148a6b56650543119b450ea",
+        "elapsed": 41.0814,
+        "opened": [
+          "src/_pytest/unittest.py"
+        ],
+        "paths": [],
+        "direct": true,
+        "calls": [
+          {
+            "request_sha": "34970221f35c98f12355f40a9b998b892e7bf4b7c73fe1b80392853922f27618",
+            "tokens": 1536,
+            "prompt_tokens": 3975,
+            "cache_n": 0,
+            "wall": 41.0615,
+            "stop": "length"
+          }
+        ],
+        "resolved": false,
+        "error": "Answer truncated.",
+        "patch_sha": null,
+        "grade_seconds": 0
+      },
+      "compact-direct": {
+        "profile": "compact-direct",
+        "task": "pytest-dev__pytest-8399",
+        "snapshot_sha": "ec7d3f4cc640a5184044318d614364d99659a67e3148a6b56650543119b450ea",
+        "elapsed": 4.8046,
+        "opened": [
+          "src/_pytest/unittest.py"
+        ],
+        "paths": [
+          "src/_pytest/unittest.py"
+        ],
+        "direct": true,
+        "calls": [
+          {
+            "request_sha": "34970221f35c98f12355f40a9b998b892e7bf4b7c73fe1b80392853922f27618",
+            "tokens": 106,
+            "prompt_tokens": 3978,
+            "cache_n": 0,
+            "wall": 4.7843,
+            "stop": "stop"
+          }
+        ],
+        "resolved": false,
+        "FAIL_TO_PASS": 0,
+        "PASS_TO_PASS": 58,
+        "observed": 1,
+        "patch_sha": "28c8d35cb305f260443c2be07825ccd118537a5c780afab74a1cd48b5fe026d9",
+        "grade_seconds": 6.8836
+      },
+      "direct": {
+        "profile": "direct",
+        "task": "pytest-dev__pytest-8399",
+        "snapshot_sha": "be8fc79920856433ddf5dccef91da4fe24b161d08e3ec0572313c8a418bc7a91",
+        "elapsed": 7.3174,
+        "opened": [
+          "src/_pytest/unittest.py"
+        ],
+        "paths": [
+          "src/_pytest/unittest.py"
+        ],
+        "direct": false,
+        "calls": [
+          {
+            "request_sha": "d882cd37380325eae35812bd09a4ec0d7c1cb5361a69076ad09e0e27ce8d84ed",
+            "tokens": 18,
+            "prompt_tokens": 1798,
+            "cache_n": 0,
+            "wall": 1.9635,
+            "stop": "stop"
+          },
+          {
+            "request_sha": "0a6fcbd885c4cd1a77aaca98d115bcf723f3e1468e03c76a5e5eca454bbfcb75",
+            "tokens": 84,
+            "prompt_tokens": 3609,
+            "cache_n": 0,
+            "wall": 5.2698,
+            "stop": "stop"
+          }
+        ],
+        "resolved": false,
+        "FAIL_TO_PASS": 0,
+        "PASS_TO_PASS": 59,
+        "observed": 1,
+        "patch_sha": "ccd353bdb11896822bd60b88ce7bac115540db54ea10772636eb0caf01b823ae",
+        "grade_seconds": 5.554
+      },
+      "direct-repeat": {
+        "profile": "direct-repeat",
+        "task": "pytest-dev__pytest-8399",
+        "snapshot_sha": "be8fc79920856433ddf5dccef91da4fe24b161d08e3ec0572313c8a418bc7a91",
+        "elapsed": 7.2954,
+        "opened": [
+          "src/_pytest/unittest.py"
+        ],
+        "paths": [
+          "src/_pytest/unittest.py"
+        ],
+        "direct": false,
+        "calls": [
+          {
+            "request_sha": "d882cd37380325eae35812bd09a4ec0d7c1cb5361a69076ad09e0e27ce8d84ed",
+            "tokens": 18,
+            "prompt_tokens": 1798,
+            "cache_n": 0,
+            "wall": 1.9514,
+            "stop": "stop"
+          },
+          {
+            "request_sha": "0a6fcbd885c4cd1a77aaca98d115bcf723f3e1468e03c76a5e5eca454bbfcb75",
+            "tokens": 84,
+            "prompt_tokens": 3609,
+            "cache_n": 0,
+            "wall": 5.2437,
+            "stop": "stop"
+          }
+        ],
+        "resolved": false,
+        "FAIL_TO_PASS": 0,
+        "PASS_TO_PASS": 59,
+        "observed": 1,
+        "patch_sha": "ccd353bdb11896822bd60b88ce7bac115540db54ea10772636eb0caf01b823ae",
+        "grade_seconds": 5.7362
+      }
+    }
+  }
+]

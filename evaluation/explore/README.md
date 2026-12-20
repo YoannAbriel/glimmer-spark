@@ -2,6 +2,8 @@
 
 [Per-issue measurements](../../results/explore.jsonl) · [Search and editing code](agent.py) · [Try your own repository](../../#propose-a-python-fix) · [Earlier known-file experiment](../verified/)
 
+**[Follow-up on 15 issues](TRANSFER.md)** adds a third project, two direct runs and a test-assisted repair that required zero extra model calls. The original ten runs below are unchanged.
+
 **The same eight issues passed in all three runs.** The shortcut saved 33.60 seconds over code6 alone (19.7%) and 94.07 seconds over standard DFlash (40.7%). These figures measure agent work before tests on this sample.
 
 ![Time spent finding locations and producing edits](../../docs/agent.svg)
@@ -34,7 +36,7 @@ The [previous pilot](../verified/) gave the model the file to edit. Here the inp
 3. The model returns one or more exact replacements, each with a file path. Every block must match a unique range of whole lines in an opened file. One invalid block rejects the entire patch. Each phase allows one format retry. The grader reconstructs the trajectory from recorded model responses and checks the request and patch hashes.
 4. The [offline grader](../verified/grade.py) runs each valid patch in a fresh pinned container. All required fixes and regression checks must pass. A named failure on original code and a passing reference patch are required for each issue. The original six reuse the same controls as the earlier pilot. The four new cases have independent control runs. The [environment notes](../verified/#how-we-checked-the-patches) still apply.
 
-**Shortcut experiment.** After looking at the search rankings, we added `fast`. If the top two hits point to one small file, or both show definitions of the same function in separate files, we open them directly. Otherwise we ask the model as usual. This changes the context it sees. The standalone command can also prioritize explicit, unambiguous module.function names. That option was added after the benchmark and is limited to the standalone command. We evaluated this rule on the same ten tickets used to design it.
+**Shortcut experiment.** After looking at the search rankings, we added `fast`. If the top two hits point to one small file, or both show definitions of the same function in separate files, we open them directly. Otherwise we ask the model as usual. This changes the context it sees. The standalone command can also prioritize explicit, unambiguous module.function names. That option was added after the benchmark and evaluated separately in the follow-up. We evaluated this rule on the same ten tickets used to design it.
 
 **Separate repair experiment.** After grading code6, we retried each failure from the original snapshot. This time the agent also got its rejected patch and up to 1,900 characters of [filtered failure output](feedback.py). That can reveal expected behavior. These attempts are excluded from the initial results.
 
