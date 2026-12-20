@@ -8,9 +8,19 @@ import os
 from bench import LAB, PORT, PRESETS, command, guard, shell
 
 
+def tuned_command(profile):
+    import pilot
+
+    opts = pilot.options(["serve", "quality", *TUNED[profile]])
+    return pilot.apply_options(opts, *command("code", kernels="loop", trace=False))
+
+
+TUNED = {"code6": ["--cuda", "warp6"], "direct": ["--direct", "--text-only"]}
+
+
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("profile", choices=list(PRESETS))
+    p.add_argument("profile", choices=[*PRESETS, *TUNED])
     p.add_argument("--kv", choices=["f16", "q8_0"], default="f16")
     p.add_argument("--official", action="store_true")
     p.add_argument("--cost")
@@ -24,9 +34,25 @@ def main():
     if shell("ss", "-H", "-ltn", f"sport = :{PORT}"):
         raise SystemExit("Lab port busy")
     guard(True)
-    args, env = command(
-        a.profile, a.official, a.kv, a.cost, trace=False, kernels=a.kernels, pack=a.pack
-    )
+    if a.profile in TUNED:
+        if (
+            a.official
+            or a.pack
+            or a.kv != "f16"
+            or a.cost not in (None, "0.01,0.10,0.10")
+        ):
+            p.error("tuned profiles have fixed settings")
+        args, env = tuned_command(a.profile)
+    else:
+        args, env = command(
+            a.profile,
+            a.official,
+            a.kv,
+            a.cost,
+            trace=False,
+            kernels=a.kernels,
+            pack=a.pack,
+        )
     if a.profile == "code" and not (LAB / "tiles/libggml-cuda.so.1").is_file():
         raise SystemExit("Missing CUDA overlay. Run build.sh")
     args.extend(["--sleep-idle-seconds", "180"])

@@ -88,10 +88,12 @@ def request(name):
     }
 
 
-def generate(proc, log, name):
+def generate(proc, log, name, body=None):
     bench.guard()
     start = log.stat().st_size
-    payload = json.dumps(request(name), sort_keys=True).encode()
+    payload = json.dumps(
+        request(name) if body is None else body, sort_keys=True
+    ).encode()
     t = time.monotonic()
     with subprocess.Popen(
         [
@@ -138,6 +140,10 @@ def generate(proc, log, name):
         "stop": choice["finish_reason"],
         "tokens": response["usage"]["completion_tokens"],
         "prompt_tokens": response["usage"]["prompt_tokens"],
+        "evaluated": timings.get("prompt_n"),
+        "cache_n": timings.get("cache_n"),
+        "prompt_ms": round(timings["prompt_ms"], 2),
+        "linear": trace.count(b"[pilot-linear]"),
         "wall": wall,
         "decode": round(timings["predicted_per_second"], 3),
         "draft": timings.get("draft_n", 0),

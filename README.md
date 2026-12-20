@@ -1,5 +1,7 @@
 # Glimmer Spark
 
+[Une heure d’essais et compatibilité des modèles locaux](HEURE.md) · [Tests fonctionnels](QUALITE.md)
+
 Expérience locale sur le GB10 pour accélérer une seule génération de code. Les modèles restent dans `/srv/models`. Aucune installation dans le service de chat. Le dépôt ne contient ni les poids ni le moteur tiers.
 
 [Comparaison à température zéro](QUALITE.md) · [Lire les réponses côte à côte](results/comparison.html) · [Résultats sur le Spark](RESULTATS.md) · [Mesures brutes](results/)
@@ -29,6 +31,15 @@ curl -fsS http://127.0.0.1:18042/v1/chat/completions \
 
 Le mode `code` est le nouveau profil pour les retouches. Sans argument, le lanceur conserve le profil `spark` précédent. Comparer les modes en relançant avec `./spark.sh reference`, `./spark.sh turbo` ou `./spark.sh spark`. Les profils utilisent le même modèle principal Uncensored. L’expérience ne bascule pas automatiquement vers le serveur multi-utilisateur quand une seconde requête arrive.
 
+Le profil facultatif `./spark.sh code6` utilise six warps par bloc pour les petites multiplications quantifiées. Il requiert deux compilations supplémentaires sur le Spark après `build.sh`.
+
+```bash
+python3 build_pilot.py
+python3 build_tiles.py --warps 6
+```
+
+Pour du code simple que tu peux tester, `./spark.sh direct` démarre le mode expérimental de réponse immédiate. Il requiert `build_pilot.py`. Utiliser du texte simple sans appel d’outil. Les tests ont révélé des erreurs de calcul et de format JSON. Garder `code6` pour les usages plus variés.
+
 ## Corriger un fichier en local
 
 Démarrer `./spark.sh code` depuis le dépôt sur le Mac. Dans un autre terminal, se placer à la racine du projet à modifier. La commande suivante produit un diff à relire. Elle n’écrit pas dans le fichier et ne lance pas le code généré.
@@ -39,6 +50,14 @@ git apply --check proposition.diff
 ```
 
 Le fichier choisi est envoyé au serveur de laboratoire par le tunnel. L’outil attend un fichier texte UTF-8 avec fins de ligne LF et saut de ligne final, situé sous le dossier courant. Le modèle doit renvoyer une version complète dans un bloc de code. L’outil refuse une réponse tronquée, une syntaxe Python invalide ou un fichier modifié pendant la requête. Vérifier le diff et les tests du projet. La validation de syntaxe et `git apply --check` ne valident pas le comportement.
+
+Pour poser plusieurs questions sur le même fichier Python, garder le serveur ouvert et utiliser `--reuse`. La partie commune du prompt passe avant la question. Le client envoie toujours le fichier entier au Spark et affiche le nombre de tokens réutilisés. Réserver ce mode à une session privée. Les changements du fichier, les requêtes intercalées et la mise en veille peuvent réduire le gain. L’option fonctionne également sur les retouches.
+
+```bash
+python3 edit.py --reuse --ask-json bench.py "Quels sont le port et la taille de contexte, dans cet ordre ?"
+python3 edit.py --reuse --ask-json bench.py "Quelles sont les tâches de la suite confirm dans l’ordre ?"
+python3 edit.py --reuse validate.py "Remplace uniquement depth > 20 par depth > 32" > proposition.diff
+```
 
 ### Comment fonctionne le profil code
 

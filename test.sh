@@ -6,7 +6,7 @@ c++ -std=c++17 -Wall -Wextra -Werror test_budget.cpp -o .lab/test_budget
 .lab/test_budget
 c++ -std=c++17 -Wall -Wextra -Werror test_copy.cpp -o .lab/test_copy
 .lab/test_copy
-python3 -m unittest -q test_bench test_quality
+python3 -m unittest -q test_bench test_quality test_pilot
 if [[ -d .lab/build ]]; then
     cmake --build .lab/build --target test-tree test-tree-sampling -j 4
     export SPARK_TREE_COST=${SPARK_TREE_COST:-0.18,0.10,0.09}

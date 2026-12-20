@@ -288,10 +288,9 @@ def server(args, env, log):
                     pid = json.loads(
                         shell("curl", "-fs", "--max-time", "3", URL + "/props")
                     )
-                    if (
-                        pid["total_slots"] != 1
-                        or pid["default_generation_settings"]["n_ctx"] != 65536
-                    ):
+                    if pid["total_slots"] != 1 or pid["default_generation_settings"][
+                        "n_ctx"
+                    ] != int(args[args.index("-c") + 1]):
                         raise RuntimeError("Unexpected server configuration")
                     yield proc
                     return

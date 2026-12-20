@@ -8,12 +8,31 @@ from pathlib import Path
 root = Path(__file__).resolve().parent / ".lab"
 build = root / "build"
 parser = argparse.ArgumentParser()
-parser.add_argument("--warps", type=int, choices=(2, 3, 4), default=4)
+parser.add_argument("--warps", type=int, choices=(2, 3, 4, 5, 6, 7, 8), default=4)
 parser.add_argument("--stages", choices=(2, 3), type=int, default=3)
+parser.add_argument(
+    "--q6-pair", action="store_true", help="Two Q6_K units per stage on small batches"
+)
+parser.add_argument(
+    "--q4-pair", action="store_true", help="Two Q4_K units per stage on tall blocks"
+)
 options = parser.parse_args()
+if (
+    options.q6_pair
+    and options.q4_pair
+    or (options.q4_pair and options.warps != 4)
+    or (options.q6_pair and options.warps not in (4, 6))
+):
+    parser.error("use four warps for paired blocks or six for Q6_K only")
 out = root / ("tiles" if options.warps == 4 else f"warp{options.warps}")
 if options.stages == 2:
-    out = root / "two"
+    out = root / ("two" if options.warps == 4 else f"warp{options.warps}_two")
+if options.q6_pair:
+    out = root / ("pair6" if options.warps == 4 else "warp6pair")
+    options.stages = 2
+if options.q4_pair:
+    out = root / "pair4"
+    options.stages = 3
 out.mkdir(exist_ok=True)
 cuda = root / "engine/ggml/src/ggml-cuda"
 source = cuda / "mmq-few.cu"
@@ -27,6 +46,16 @@ def change(old, new):
     text = text.replace(old, new)
 
 
+if options.q6_pair:
+    change(
+        "return type == GGML_TYPE_Q6_K || type == GGML_TYPE_F8_E4M3 || (ncg > 2",
+        "return type == GGML_TYPE_F8_E4M3 || (ncg > 2",
+    )
+if options.q4_pair:
+    change(
+        "(ncg > 2 && !fp4) || nmt > 1 ? 1 : 2;",
+        "(ncg > 2 && !fp4) || (nmt > 1 && type != GGML_TYPE_Q4_K) ? 1 : 2;",
+    )
 change("MMQ_FEW_NWARPS  = 4;", f"MMQ_FEW_NWARPS  = {options.warps};")
 change(
     "return type == GGML_TYPE_Q6_K ? 3 : 2;",
