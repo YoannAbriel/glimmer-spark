@@ -1,0 +1,21 @@
+{"profile": "code", "task": "queue", "run": 1, "words": 105, "passed": 101, "failure": null}
+{"profile": "code", "task": "slots", "run": 1, "words": 104, "passed": 501, "failure": null}
+{"profile": "code", "task": "cache", "run": 1, "words": 199, "passed": 91, "live_bytes": 1152, "peak_bytes": 1912, "failure": null}
+{"profile": "code", "task": "plan", "run": 1, "words": 167, "passed": 321, "failure": null}
+{"profile": "code", "task": "stats", "run": 1, "words": 9, "passed": 1, "failure": null}
+{"profile": "code", "task": "review", "run": 1, "words": 108}
+{"profile": "code", "task": "slots", "run": 2, "words": 104, "passed": 501, "failure": null}
+{"profile": "classic", "task": "queue", "run": 1, "words": 110, "passed": 101, "failure": null}
+{"profile": "classic", "task": "slots", "run": 1, "words": 104, "passed": 501, "failure": null}
+{"profile": "classic", "task": "cache", "run": 1, "words": 168, "passed": 91, "live_bytes": 160, "peak_bytes": 1248, "failure": null}
+{"profile": "classic", "task": "plan", "run": 1, "words": 150, "passed": 321, "failure": null}
+{"profile": "classic", "task": "stats", "run": 1, "words": 9, "passed": 1, "failure": null}
+{"profile": "classic", "task": "review", "run": 1, "words": 112}
+{"profile": "classic", "task": "slots", "run": 2, "words": 104, "passed": 501, "failure": null}
+{"profile": "reference", "task": "queue", "run": 1, "words": 108, "passed": 101, "failure": null}
+{"profile": "reference", "task": "slots", "run": 1, "words": 104, "passed": 501, "failure": null}
+{"profile": "reference", "task": "cache", "run": 1, "words": 168, "passed": 91, "live_bytes": 2560, "peak_bytes": 4256, "failure": null}
+{"profile": "reference", "task": "plan", "run": 1, "words": 168, "passed": 321, "failure": null}
+{"profile": "reference", "task": "stats", "run": 1, "words": 9, "passed": 1, "failure": null}
+{"profile": "reference", "task": "review", "run": 1, "words": 109}
+{"profile": "reference", "task": "slots", "run": 2, "words": 104, "passed": 501, "failure": null}

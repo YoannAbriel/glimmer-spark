@@ -1,0 +1,52 @@
+import hashlib
+import json
+import unittest
+
+import compare_quality as report
+import quality
+
+
+class Quality(unittest.TestCase):
+    def test_requests(self):
+        for name, prompt in quality.PROMPTS.items():
+            data = quality.request(name)
+            self.assertEqual(data["temperature"], 0)
+            self.assertFalse(data["cache_prompt"])
+            self.assertFalse(data["ignore_eos"])
+            self.assertEqual(data["max_tokens"], 2048)
+            self.assertEqual(data["messages"], [{"role": "user", "content": prompt}])
+
+    def test_comparison(self):
+        self.assertEqual(report.diff("one\ntwo", "one\nthree"), [[1], [1]])
+        self.assertEqual(report.diff("one", "one"), [[], []])
+        self.assertEqual(report.diff("one", "one\ntwo"), [[], [1]])
+
+    def test_reject_incomplete_or_incompatible_data(self):
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            report.collect([], [])
+        sample = {"profile": "code", "task": "queue", "request_sha": "invalid"}
+        with self.assertRaisesRegex(ValueError, "prompt mismatch"):
+            report.collect([sample], [{}])
+        sample["request_sha"] = hashlib.sha256(
+            json.dumps(quality.request("queue"), sort_keys=True).encode()
+        ).hexdigest()
+        with self.assertRaisesRegex(ValueError, "score mismatch"):
+            report.collect([sample], [{"task": "slots", "profile": "code", "run": 1}])
+
+    def test_results_if_present(self):
+        path = report.RESULTS / "quality.jsonl"
+        if not path.exists():
+            self.skipTest("no archive")
+        raw = [json.loads(l) for l in path.read_text().splitlines()]
+        grades = [
+            json.loads(l)
+            for l in (report.RESULTS / "scores.jsonl").read_text().splitlines()
+        ]
+        tasks = report.collect(raw, grades)
+        self.assertEqual(len(tasks), 6)
+        for row in raw:
+            self.assertNotIn("reasoning_content", row)
+            if row["profile"] == "classic":
+                self.assertEqual(row["draft"], 0)
+            if row["profile"] == "code":
+                self.assertGreater(row["steps"], 0)

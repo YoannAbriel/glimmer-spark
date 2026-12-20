@@ -2,7 +2,7 @@
 
 Expérience locale sur le GB10 pour accélérer une seule génération de code. Les modèles restent dans `/srv/models`. Aucune installation dans le service de chat. Le dépôt ne contient ni les poids ni le moteur tiers.
 
-[Résultats sur le Spark](RESULTATS.md) · [Mesures brutes](results/)
+[Comparaison à température zéro](QUALITE.md) · [Lire les réponses côte à côte](results/comparison.html) · [Résultats sur le Spark](RESULTATS.md) · [Mesures brutes](results/)
 
 Le modèle auxiliaire DFlash-2 calcule des suites possibles. Glimmer Turbo propose de vérifier plusieurs branches lors du même passage du modèle principal. Un seul chemin est retenu. Le reste du travail est perdu si les prédictions sont fausses.
 
