@@ -4,7 +4,7 @@ The [project's MIT license](LICENSE) covers Glimmer Spark's original contributio
 
 ## Inference engine and patch
 
-[build.sh](build.sh) fetches the two components below separately. The local scripts include short excerpts of upstream code to locate and modify integration points in the engine.
+[build.sh](build.sh) fetches the two components below separately. The [local patches](patches/v1/) include short excerpts of upstream code as context for the changes.
 
 | Component | Contribution | Revision and license |
 |---|---|---|

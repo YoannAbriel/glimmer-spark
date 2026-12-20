@@ -1,0 +1,101 @@
+diff --git a/ggml/src/ggml-cuda/mmq-few.cu b/ggml/src/ggml-cuda/mmq-few.cu
+--- a/ggml/src/ggml-cuda/mmq-few.cu
++++ b/ggml/src/ggml-cuda/mmq-few.cu
+@@ -1,3 +1,4 @@
++#include <cstdlib>
+ #include "common-arch.cuh"
+ #include "common-context.cuh"
+ #include "common-launch.cuh"
+@@ -25,7 +26,7 @@
+
+ static constexpr int MMQ_FEW_MAX_NCG = 3;  // max. number of column groups
+ static constexpr int MMQ_FEW_NROWS   = 16; // src0 rows of one MMA tile
+-static constexpr int MMQ_FEW_NWARPS  = 4;
++static constexpr int MMQ_FEW_NWARPS  = SPARK_WARPS;
+
+ template <ggml_type type>
+ static constexpr __host__ __device__ int mmq_few_unit_size_of() {
+@@ -58,12 +59,18 @@
+ // fp4: NVFP4 with 4-bit src1, which has enough free registers for 2 units with 3 column groups.
+ // F8_E4M3: 1 unit, else a block needs 72 KB of shared memory and only one fits into an SM.
+ static constexpr __host__ __device__ int mmq_few_nunits_stage(const ggml_type type, const int ncg, const int nmt, const bool fp4) {
++#if SPARK_PAIR == 6
++    return type == GGML_TYPE_F8_E4M3 || (ncg > 2 && !fp4) || nmt > 1 ? 1 : 2;
++#elif SPARK_PAIR == 4
++    return type == GGML_TYPE_Q6_K || type == GGML_TYPE_F8_E4M3 || (ncg > 2 && !fp4) || (nmt > 1 && type != GGML_TYPE_Q4_K) ? 1 : 2;
++#else
+     return type == GGML_TYPE_Q6_K || type == GGML_TYPE_F8_E4M3 || (ncg > 2 && !fp4) || nmt > 1 ? 1 : 2;
++#endif
+ }
+
+ // A third ring stage only makes Q6_K faster, the other types get slower on large matrices.
+ static constexpr __host__ __device__ int mmq_few_nstages(const ggml_type type) {
+-    return type == GGML_TYPE_Q6_K ? 3 : 2;
++    return type == GGML_TYPE_Q6_K ? SPARK_STAGES : 2;
+ }
+
+ // The src0 data of a ring stage does not fill whole 16 byte chunks, it is copied from the preceding 16 byte boundary.
+@@ -727,7 +734,7 @@
+         const int nunits, const int nrows_x, const int ncols_dst, const int64_t stride_row_x, const int stride_col_dst,
+         const int channel_ratio, const int64_t stride_channel_x, const int stride_channel_dst,
+         const int sample_ratio, const int64_t stride_sample_x, const int stride_sample_dst, const bool x_is_constant, const int * pairs,
+-        const ggml_type type_dst) {
++        const ggml_type type_dst, const int spark_mode) {
+ #if defined(CP_ASYNC_AVAILABLE)
+     constexpr int nwarps    = MMQ_FEW_NWARPS;
+     constexpr int warp_size = ggml_cuda_get_physical_warp_size();
+@@ -830,6 +837,13 @@
+         for (int ir = 0; ir < (contig ? 1 : nrows_blk); ++ir) {
+             const uintptr_t p0 = (uintptr_t) (x + int64_t(row0_blk + ir)*stride_row_x);
+             const uintptr_t p1 = p0 + (contig ? nrows_blk*row_bytes : row_bytes);
++            if (contig && !has_ids && nunits == 78 && (spark_mode & 8)) {
++                // Prime only the first K stripe per row, reducing outstanding L2 requests.
++                for (int j=tid; j<nrows_blk*32; j+=nwarps*warp_size) {
++                    ggml_cuda_prefetch_l2((const void *)(p0 + (j/32)*row_bytes + (j%32)*128));
++                }
++                continue;
++            }
+             for (uintptr_t p = (p0 & ~uintptr_t(127)) + 128*tid; p < p1; p += 128*nwarps*warp_size) {
+                 ggml_cuda_prefetch_l2((const void *) p);
+             }
+@@ -1319,6 +1333,8 @@
+         !(x_root->flags & GGML_TENSOR_FLAG_PARAM);
+ }
+
++static int spark_tiles();
++
+ // MUL_MAT_ID: grid y is the pairs, the kernel takes the expert from the pair and does not use the channel and sample ratios.
+ template <ggml_type type, int ncg, int nmt, bool has_ids = false, bool fp4 = false>
+ static void launch_mul_mat_q_few(const ggml_tensor * src0, const ggml_tensor * src1, ggml_tensor * dst,
+@@ -1343,7 +1359,15 @@
+         (const char *) src0->data, src1_q, y_scale, x_scale, dst->data,
+         nunits, (int) ne01, (int) ne1, (int64_t) nb01, (int) (nb1/ts_dst),
+         (int) (ne12/ne02), (int64_t) nb02, (int) (nb2/ts_dst),
+-        (int) (ne13/ne03), (int64_t) nb03, (int) (nb3/ts_dst), x_is_constant, pairs, dst->type);
++        (int) (ne13/ne03), (int64_t) nb03, (int) (nb3/ts_dst), x_is_constant, pairs, dst->type, spark_tiles());
++}
++
++static int spark_tiles() {
++    static const int mask = [] {
++        const char * e = std::getenv("SPARK_TILE");
++        return e ? std::atoi(e) : 0;
++    }();
++    return mask;
+ }
+
+ static int mmq_few_ncg(const int64_t ncols) {
+@@ -1361,7 +1385,13 @@
+ static void launch_mul_mat_q_few_tall(const ggml_tensor * src0, const ggml_tensor * src1, ggml_tensor * dst,
+         const int4 * src1_q, const float * y_scale, const float * x_scale, cudaStream_t stream) {
+     if constexpr (mmq_few_tall_supported(type) && !fp4) {
+-        if (mmq_few_nmt(type, 2, src0->ne[1], fp4) == 2) {
++        // Use a 16-row CTA only on selected shapes with a whole number of two-unit stages.
++        const int mask = spark_tiles();
++        const bool narrow = type == GGML_TYPE_Q4_K && src0->ne[0] % 512 == 0 && (
++             (src0->ne[0] == 19968 && (mask & 1)) ||
++             (src0->ne[0] == 6656 && src0->ne[1] == 19968 && (mask & 2)) ||
++             (src0->ne[0] <= 6656 && src0->ne[1] < 19968 && (mask & 4)));
++        if (!narrow && mmq_few_nmt(type, 2, src0->ne[1], fp4) == 2) {
+             launch_mul_mat_q_few<type, 2, 2, false, fp4>(src0, src1, dst, src1_q, y_scale, x_scale, stream);
+             return;
+         }

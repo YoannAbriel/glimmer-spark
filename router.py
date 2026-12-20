@@ -15,44 +15,116 @@ class Lane:
     active: int = 0
 
 
-def edit_request(body):
+# The hints describe tasks, never engine names. The model still verifies every token.
+_HINT = "glimmer_intent"
+_EDIT = re.compile(
+    r"(?:^|[.!?:]\s+)(?:please\s+)?"
+    r"(?:(?:(?:can|could|would)\s+you|peux[- ]tu|pouvez[- ]vous|merci de|veuillez)\s+)?"
+    r"(?:please\s+)?"
+    r"(?:edit|modify|update|replace|rewrite|patch(?!\s+review\b)|refactor|apply|change|fix|rename|"
+    r"modifi(?:e|er|ez)|corrig(?:e|er|ez)|remplac(?:e|er|ez)|r[ée][ée]cri(?:s|re|vez)|"
+    r"appliqu(?:e|er|ez)|renomm(?:e|er|ez)|chang(?:e|er|ez)|refactori(?:se|ser|sez))"
+    r"\b(?!\s*(?:\(|=)|\s+(?:pas|jamais)\b)",
+    re.IGNORECASE,
+)
+_FENCE = re.compile(r"^(`{3,}|~{3,})")
+_INLINE = re.compile(r"`+([^`]*)`+")
+_DIFF = re.compile(r"^(?:diff --git |--- |@@ )")
+_SOURCE = re.compile(
+    r"^(?:#|//|/\*|\* |import |from \S+ import |(?:async )?(?:def|class|function|fn) |"
+    r"(?:let |const |var )?[\w.]+\s*=|return |[{}])"
+)
+
+
+def _looks_like_edit(content):
+    # Only inspect the beginning of very long inputs. Never scan the tail in
+    # isolation: it may be inside an unfinished source block.
+    if isinstance(content, list):
+        content = "\n".join(p["text"] for p in content)
+    source_size = 0
+    directive = False
+    fence = None
+    comment = False
+    diff = False
+    for raw in content[:65536].splitlines():
+        line = raw.strip()
+        if fence:
+            if len(line) >= len(fence) and not line.strip(fence[0]):
+                fence = None
+            else:
+                source_size += len(line)
+            continue
+        if comment or line.startswith("/*"):
+            comment = "*/" not in line
+            source_size += len(line)
+            continue
+        opening = _FENCE.match(line)
+        if opening and opening[0] not in line[opening.end() :]:
+            fence = opening[0]
+            continue
+        if _DIFF.match(raw):
+            diff = True
+            continue
+        if diff and raw.startswith(("+", "-", " ", "\\")):
+            source_size += len(line)
+            continue
+        diff = False
+        if raw.startswith(("    ", "\t")) or _SOURCE.match(line):
+            source_size += len(line)
+            continue
+        # Exclude inline literals from the instruction, including quoted verbs.
+        if "`" in line:
+            source_size += sum(len(m[1].strip()) for m in _INLINE.finditer(line))
+            line = _INLINE.sub(" ", line)
+        if _EDIT.search(line):
+            directive = True
+    return directive and source_size >= 32
+
+
+def preference(body):
     if any(
-        body.get(key)
-        for key in (
-            "tools",
-            "tool_choice",
-            "functions",
-            "response_format",
-            "json_schema",
-            "grammar",
-        )
+        body.get(key) for key in ("tools", "tool_choice", "functions", "function_call")
+    ) or any(
+        body.get(key) is not None
+        for key in ("response_format", "json_schema", "grammar")
     ):
-        return False
+        return "generate", "constrained"
     msg = body["messages"][-1]
-    content = msg.get("content")
-    return (
-        msg.get("role") == "user"
-        and isinstance(content, str)
-        and len(content) >= 256
-        and "```" in content
-        and re.search(
-            r"\b(edit|modify|update|replace|replacements?|rewrite|patch|refactor|apply|modifie|corrige|remplace|réécris)\b",
-            content,
-            re.IGNORECASE,
-        )
-        is not None
-    )
+    if msg.get("role") != "user":
+        return "generate", "non-user"
+    if _HINT in body:
+        return body[_HINT], body[_HINT] + "-hint"
+    if _looks_like_edit(msg["content"]):
+        return "edit", "edit-source"
+    return "generate", "generate"
+
+
+def edit_request(body):
+    return preference(body)[0] == "edit"
+
+
+def _route(lanes, body):
+    # No await between selection and reservation. One event loop owns every lease.
+    available = {lane.name: lane for lane in lanes}
+    if "code6" in available or "code" in available:
+        order, reason = ("code6", "code", "batch"), "tree"
+    elif "batch" in available:
+        order, reason = ("batch",), "shared-batch"
+    else:
+        intent, reason = preference(body)
+        order = ("lookup", "plain") if intent == "edit" else ("plain", "lookup")
+    for name in order:
+        lane = available.get(name)
+        if lane is None:
+            continue
+        if lane.active < lane.slots:
+            return lane, reason
+        reason = "fallback-" + reason
+    return None, "busy"
 
 
 def choose(lanes, body):
-    # No await between selection and reservation. One event loop owns every lease.
-    order = (
-        ("code6", "code", "lookup", "plain", "batch")
-        if edit_request(body)
-        else ("code6", "code", "plain", "batch", "lookup")
-    )
-    free = {lane.name: lane for lane in lanes if lane.active < lane.slots}
-    return next((free[n] for n in order if n in free), None)
+    return _route(lanes, body)[0]
 
 
 def error(status, message):
@@ -76,7 +148,7 @@ def valid(body):
         if not isinstance(m, dict) or not isinstance(m.get("role"), str):
             return False
         c = m.get("content")
-        if c is None and m.get("tool_calls"):
+        if c is None and m.get("role") == "assistant" and m.get("tool_calls"):
             continue
         if (
             isinstance(c, list)
@@ -142,7 +214,10 @@ def create_app(lanes, alias):
         if body.get("model", "auto") not in ("auto", alias):
             return error(404, "Unknown model")
         body["model"] = alias
-        lane = choose(lanes, body)
+        if _HINT in body and body[_HINT] not in ("edit", "generate"):
+            return error(400, "glimmer_intent must be edit or generate")
+        lane, reason = _route(lanes, body)
+        body.pop(_HINT, None)
         if lane is None:
             return error(429, "All slots are busy")
         lane.active += 1
@@ -162,6 +237,7 @@ def create_app(lanes, alias):
                             "Content-Type", "application/json"
                         ),
                         "X-Glimmer-Route": lane.name,
+                        "X-Glimmer-Reason": reason,
                         "Cache-Control": "no-store",
                     },
                 )

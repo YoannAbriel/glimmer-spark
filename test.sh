@@ -2,9 +2,9 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p .lab
-c++ -std=c++17 -Wall -Wextra -Werror test_budget.cpp -o .lab/test_budget
+c++ -std=c++17 -Wall -Wextra -Werror -I. tests/test_budget.cpp -o .lab/test_budget
 .lab/test_budget
-c++ -std=c++17 -Wall -Wextra -Werror test_copy.cpp -o .lab/test_copy
+c++ -std=c++17 -Wall -Wextra -Werror -I. tests/test_copy.cpp -o .lab/test_copy
 .lab/test_copy
 python=python3
 if [[ -x .lab/swenv/bin/python ]]; then python=.lab/swenv/bin/python; fi

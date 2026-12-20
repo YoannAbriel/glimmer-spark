@@ -26,9 +26,9 @@ curl -q --noproxy '*' -i http://127.0.0.1:18042/v1/chat/completions \
   -d '{"model":"auto","messages":[{"role":"user","content":"Write a Python leap-year function."}],"temperature":0,"max_tokens":1024}'
 ```
 
-The gateway supports text, one completion per request and streaming. Check `/health` for active slots and `X-Glimmer-Route` for the selected engine. Glimmer prioritizes speculative trees and uses linear DFlash for concurrent work. Other GGUF models use native n-gram lookup for code edits and prefer ordinary decoding for other requests when available. The router can use the other engine when the preferred one is busy. At capacity it returns HTTP 429.
+The gateway supports text, one completion per request and streaming. Check `/health` for active slots and `X-Glimmer-Route` for the selected engine. Glimmer prioritizes speculative trees and uses linear DFlash for concurrent work. Other GGUF models use native n-gram lookup for code edits and prefer ordinary decoding for other requests when available. The router can use the other engine when the preferred one is busy. See the [routing guide](docs/routing.md) to specify intent and interpret decision headers. At capacity it returns HTTP 429.
 
-On GB10 the default is four slots when the memory estimate allows it, otherwise one. Multiple slots launch two processes, each loading the weights. Use `--slots 1` for one copy. Default context per slot is 16,384 tokens. For a larger group try `--slots 32 --ctx 4096` with sufficient memory. Stop with Ctrl+C.
+On GB10 the default is four slots when the memory estimate allows it, otherwise one. Multiple slots start two processes by default. Use [`--single-engine --slots 4`](docs/memory.md) to share one copy across four slots or `--slots 1` to keep the dedicated single-request engine. Default context per slot is 16,384 tokens. For a larger group try `--slots 32 --ctx 4096` with sufficient memory. Stop with Ctrl+C.
 
 Use on a trusted machine only. The gateway and engines bind to loopback without authentication. Keep ports 18042–18044 private. The experimental direct-answer profile is excluded from auto routing because it failed calculation and JSON tests.
 

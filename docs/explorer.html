@@ -139,6 +139,7 @@
           <button data-size="4" aria-pressed="true">4</button>
           <button data-size="32" aria-pressed="false">32</button>
         </div>
+        <label><input type="checkbox" id="shared"> Single engine</label>
       </div>
       <div class="inset">
         <div class="row"><h2 id="capacity"></h2><span class="label">Router · auto</span></div>
@@ -153,7 +154,7 @@
       </div>
       <div id="result" class="note" role="status"><strong id="status"></strong><p id="detail"></p></div>
     </div>
-    <p class="hint">This offline simulation follows the GB10 routing rules. An edit assumes a recognized instruction and a fenced code block in a message of at least 256 characters, with no tools or required output format. Changing the configuration frees all slots.</p>
+    <p class="hint">This offline simulation follows the GB10 routing rules. An edit assumes a recognized instruction and at least 32 characters of source code, with no tools or required output format. Changing the configuration frees all slots.</p>
   </section>
 </main>
 <script>
@@ -172,7 +173,7 @@
   }
 
   function compare() {
-    const inputs = all('input')
+    const inputs = all('#speed input')
     const [solo, total, agents] = inputs.map(input => input.valueAsNumber)
     if (inputs.some(input => !input.validity.valid || !Number.isFinite(input.valueAsNumber))) {
       write('ratio', 'Check inputs')
@@ -194,7 +195,7 @@
     write('effect', 'One response would take about ' + format(1000 / solo) +
       ' s solo and ' + format(1000 / share) + ' s in the group at these rates.')
   }
-  for (const input of all('input')) input.oninput = compare
+  for (const input of all('#speed input')) input.oninput = compare
   compare()
 
   let paired = true, size = 4, serial = 0, lanes
@@ -203,10 +204,13 @@
 
   function reset() {
     const make = (name, n) => ({name, slots:Array(n).fill(0)})
-    lanes = [make(paired ? 'code6' : 'lookup', 1)]
-    if (size > 1) lanes.push(make(paired ? 'batch' : 'plain', size - 1))
+    const shared = byId('shared').checked && size > 1
+    const batch = paired ? 'batch' : 'plain'
+    lanes = shared ? [make(batch, size)] : [make(paired ? 'code6' : 'lookup', 1)]
+    if (!shared && size > 1) lanes.push(make(batch, size - 1))
     serial = 0
     write('rule', size === 1 ? 'The single engine can handle one request at a time.'
+      : shared ? 'One copy of the target model serves all slots through ' + batch + '. The dedicated edit engine stays off.'
       : paired ? 'The router tries code6 first and uses batch when code6 is busy.'
       : 'Edits prefer lookup. Free text prefers plain. If the preferred engine is busy, the other can take over.')
     render('Ready', 'Send a request to see which engine handles it.')
@@ -277,6 +281,8 @@
   }
   options('[data-pair]', data => { paired = data.pair === 'yes' })
   options('[data-size]', data => { size = Number(data.size) })
+  byId('shared').onchange = reset
+  byId('shared').checked = false
   byId('generate').onclick = () => send(false)
   byId('edit').onclick = () => send(true)
   byId('burst').onclick = () => send(false, 32)

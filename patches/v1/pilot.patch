@@ -1,0 +1,57 @@
+diff --git a/common/spec-tree.cpp b/common/spec-tree.cpp
+--- a/common/spec-tree.cpp
++++ b/common/spec-tree.cpp
+@@ -404,6 +404,15 @@
+         if (nodes[v].depth < opt.depth_max) {
+             row & r = rows[v];
+             fill_row(lat, opt, nodes[v].depth, pred, hits[v], r);
++            static const float sharp = std::getenv("SPARK_SHARP") ? std::atof(std::getenv("SPARK_SHARP")) : 1.0f;
++            static const float depth_factor = std::getenv("SPARK_REACH") ? std::atof(std::getenv("SPARK_REACH")) : 1.0f;
++            if (!opt.draw && r.n > 0 && (sharp != 1.0f || depth_factor != 1.0f)) {
++                float z = std::pow(r.rest, sharp);
++                for (int k=0; k<r.n; ++k) z += r.p[k] = std::pow(r.p[k], sharp);
++                if (z > 0) {
++                    for (int k=0; k<r.n; ++k) r.p[k] = std::min(1.0f, depth_factor * r.p[k]/z);
++                }
++            }
+             r.draw = opt.draw && r.n > 1 && std::count_if(r.q, r.q + r.n, [](float q) { return q > 0.0f; }) > 1;
+             push_next(v);
+         }
+diff --git a/common/speculative.cpp b/common/speculative.cpp
+--- a/common/speculative.cpp
++++ b/common/speculative.cpp
+@@ -2614,6 +2614,17 @@
+                 continue;
+             }
+
++            static const int match = std::getenv("SPARK_LINEAR") ? std::atoi(std::getenv("SPARK_LINEAR")) : 0;
++            if (match >= 4 && match <= 64 && dp.prompt && dp.n_max > 0) {
++                auto span = spark::lookup(*dp.prompt, dp.id_last, match,
++                    std::min({int(dp.n_max), int(params.size_m), 128}));
++                if (span.size > 0) {
++                    const auto first = dp.prompt->begin() + span.start;
++                    dp.result->assign(first,first+span.size);
++                    if (std::getenv("SPARK_TRACE")) std::fprintf(stderr, "[pilot-linear] rows=%d\n",span.size);
++                }
++                continue;
++            }
+             *dp.result = common_ngram_simple_draft(config, *dp.prompt, dp.id_last);
+         }
+     }
+diff --git a/src/models/dflash.cpp b/src/models/dflash.cpp
+--- a/src/models/dflash.cpp
++++ b/src/models/dflash.cpp
+@@ -660,6 +660,13 @@
+
+ ggml_tensor * llama_model_dflash::graph_base::build_logits(ggml_tensor * cur) {
+     auto * output = get_lm_head(*this, model);
++    static const int limit = std::getenv("SPARK_HEAD_LIMIT") ? std::atoi(std::getenv("SPARK_HEAD_LIMIT")) : 0;
++    if (model.dflash_selector_hidden && !model.d2t && n_outputs == 0 &&
++        limit >= 8192 && limit % 256 == 0 && limit < output->ne[1] && output->ne[0] == 6656 &&
++        output->type == GGML_TYPE_Q6_K && ggml_is_contiguous(output)) {
++        output = ggml_view_2d(ctx0, output, output->ne[0], limit, output->nb[1], 0);
++        if (std::getenv("SPARK_TRACE")) std::fprintf(stderr, "[pilot-head] rows=%d\n", limit);
++    }
+     cur = build_lora_mm(output, cur);
+
+     // a padded lm head (e.g. shared from the target): drop the rows past the vocabulary

@@ -37,17 +37,24 @@ def architecture(path):
     )
 
 
-def capacity(card, available, weight_gib, requested):
-    # A second process loads another target and its own KV cache.
-    room = available >= 2 * weight_gib + 36
+def capacity(card, available, weight_gib, requested, *, single_engine=False):
+    # Keep the same reserve for KV caches, draft weights, runtime and OS.
+    copies = 1 if single_engine else 2
+    room = available >= copies * weight_gib + 36
     if not requested:
         return 4 if card.spark and room else 1
     if requested > 1 and card.spark and not room:
-        raise ValueError("Insufficient unified memory for two engines. Use --slots 1")
+        if single_engine:
+            raise ValueError(
+                "Insufficient unified memory for multiple slots. Use --slots 1"
+            )
+        raise ValueError(
+            "Insufficient unified memory for two engines. Try --single-engine or --slots 1"
+        )
     return requested
 
 
-def routes(model, home, card, slots):
+def routes(model, home, card, slots, *, single_engine=False):
     arch = architecture(model)
     if arch in ("clip", "dflash"):
         raise ValueError("Select a text model, not a projector or auxiliary model")
@@ -61,7 +68,11 @@ def routes(model, home, card, slots):
         and (home / "draft-int4.gguf").is_file()
     )
     solo, group = ("code6", "batch") if special else ("lookup", "plain")
-    return [(solo, 1)] + ([(group, slots - 1)] if slots > 1 else [])
+    if slots == 1:
+        return [(solo, 1)]
+    if single_engine:
+        return [(group, slots)]
+    return [(solo, 1), (group, slots - 1)]
 
 
 def engine(model, mode, slots, ctx, port, alias):
@@ -172,12 +183,17 @@ def main():
     p.add_argument(
         "--slots", type=int, default=0, help="Total slots 1-32. Default auto"
     )
+    p.add_argument(
+        "--single-engine",
+        action="store_true",
+        help="Share one copy of the target weights across all slots. Multiple slots use batch or plain decoding.",
+    )
     p.add_argument("--ctx", type=int, default=16384, help="Requested context per slot")
     p.add_argument(
         "--port",
         type=int,
         default=bench.PORT,
-        help="Also reserves the next two local ports",
+        help="Reserves one additional local port per engine",
     )
     p.add_argument(
         "--check",
@@ -194,10 +210,16 @@ def main():
         p.error("slots must be 0-32 and context 2048-65536")
     card = hardware.detect()
     path = args.model.expanduser().resolve(strict=True)
-    slots = capacity(card, bench.headroom(), path.stat().st_size / 2**30, args.slots)
+    slots = capacity(
+        card,
+        bench.headroom(),
+        path.stat().st_size / 2**30,
+        args.slots,
+        single_engine=args.single_engine,
+    )
     if args.ctx * slots > 524288:
         p.error("requested context exceeds 524288 tokens across slots")
-    plan = routes(path, bench.WEIGHTS, card, slots)
+    plan = routes(path, bench.WEIGHTS, card, slots, single_engine=args.single_engine)
     print(f"{card.name} sm_{card.arch}, {architecture(path)}, {plan}", flush=True)
     bench.LAB.mkdir(exist_ok=True)
     with (bench.LAB / "lock").open("a") as lock:

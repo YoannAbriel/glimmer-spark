@@ -16,7 +16,7 @@ shellcheck -- ./*.sh
 bash test.sh
 ```
 
-The suite needs no model weights or remote host. For just the Python tests, run `python3 -m unittest discover -v`. Put new tests in a `test_*.py` file. Use loopback and synthetic data for network tests.
+The suite needs no model weights or remote host. For just the Python tests, run `python3 -m unittest discover -v`. Put new tests in a `tests/test_*.py` file. Use loopback and synthetic data for network tests.
 
 If `.lab/build` exists, `test.sh` also tests the compiled engine. See the [installation guide](README.md) for GPU checks.
 

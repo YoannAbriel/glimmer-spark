@@ -2,6 +2,8 @@
 
 [Compare answers side by side](results/comparison.html) · [Prompts](quality.py) · [Visible responses](results/quality.jsonl) · [Checks](results/scores.jsonl)
 
+The [current evaluation](evaluation/) adds 18 prompts and six maintenance tasks to this original experiment.
+
 ## Results on the Spark
 
 ![The code profile cuts total time by 79.3% compared with the model alone and 24% compared with standard DFlash.](docs/baseline.svg)

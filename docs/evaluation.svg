@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650" role="img" aria-labelledby="title desc">
+<title id="title">Wall time and correctness on the GB10</title>
+<desc id="desc">Across 24 prompts code6 took 141.39 seconds vs 201.03. On 6 maintenance tickets it solved six vs five in 55.24 seconds vs 114.65.</desc>
+<defs></defs>
+<rect x="0" y="0" width="1200" height="650" rx="18" fill="#F3F7FE"/>
+<text x="44" y="62" fill="#10284B" font-size="40" font-weight="700" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="-1.1">Time and correctness on two coding workloads</text>
+<text x="46" y="103" fill="#476083" font-size="24" font-weight="400" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">NVIDIA DGX Spark   /   Glimmer Q4   /   One run per profile at temperature zero</text>
+<rect x="44" y="139" width="1112" height="183" rx="14" fill="white"/>
+<text x="68" y="182" fill="#132C52" font-size="27" font-weight="700" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">24 prompts</text>
+<text x="695" y="182" fill="#476083" font-size="21" font-weight="500" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">1 review assessed separately</text>
+<text x="1125" y="182" fill="#007867" font-size="25" font-weight="700" text-anchor="end" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">21/23 each</text>
+<text x="68" y="236" fill="#597298" font-size="24" font-weight="700" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">Standard DFlash</text>
+<rect x="310" y="214" width="660" height="26" rx="6" fill="#EFF4FC"/>
+<rect x="310" y="214" width="659.9999999999999" height="26" rx="6" fill="#597298"/>
+<text x="1125" y="236" fill="#597298" font-size="26" font-weight="700" text-anchor="end" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">201.03 s</text>
+<text x="68" y="289" fill="#244BD3" font-size="24" font-weight="700" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">code6</text>
+<rect x="310" y="267" width="660" height="26" rx="6" fill="#EFF4FC"/>
+<rect x="310" y="267" width="464.19638859871657" height="26" rx="6" fill="#244BD3"/>
+<text x="1125" y="289" fill="#244BD3" font-size="26" font-weight="700" text-anchor="end" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">141.39 s</text>
+<rect x="44" y="341" width="1112" height="183" rx="14" fill="white"/>
+<text x="68" y="384" fill="#132C52" font-size="27" font-weight="700" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">6 repository changes</text>
+<text x="695" y="384" fill="#476083" font-size="21" font-weight="500" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">Retries and failed attempts included</text>
+<text x="1125" y="384" fill="#007867" font-size="25" font-weight="700" text-anchor="end" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">5/6 vs 6/6</text>
+<text x="68" y="438" fill="#597298" font-size="24" font-weight="700" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">Standard DFlash</text>
+<rect x="310" y="416" width="660" height="26" rx="6" fill="#EFF4FC"/>
+<rect x="310" y="416" width="376.4065064915684" height="26" rx="6" fill="#597298"/>
+<text x="1125" y="438" fill="#597298" font-size="26" font-weight="700" text-anchor="end" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">114.65 s</text>
+<text x="68" y="491" fill="#244BD3" font-size="24" font-weight="700" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">code6</text>
+<rect x="310" y="469" width="660" height="26" rx="6" fill="#EFF4FC"/>
+<rect x="310" y="469" width="181.35800626772124" height="26" rx="6" fill="#244BD3"/>
+<text x="1125" y="491" fill="#244BD3" font-size="26" font-weight="700" text-anchor="end" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">55.24 s</text>
+<rect x="44" y="546" width="1112" height="70" rx="12" fill="#10284B"/>
+<text x="69" y="590" fill="#69F2D2" font-size="24" font-weight="600" text-anchor="start" font-family="Arial,Helvetica,sans-serif" letter-spacing="0">One retry on the line-ending task accounts for most of the agent time difference.</text></svg>

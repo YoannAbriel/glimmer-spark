@@ -2,11 +2,17 @@
 
 **Glimmer Spark helps your local AI write code faster.** Run it on an NVIDIA DGX Spark and connect your editor and coding agents to the same server. When you edit a file, it can reuse unchanged code instead of generating it all over again.
 
-[Get started](QUICKSTART.md) · [Try the offline demo](#try-it-without-a-gpu) · [See all six benchmarks](QUALITY.md) · [How it works](docs/)
+[Get started](QUICKSTART.md) · [Try the offline demo](#try-it-without-a-gpu) · [24 prompts and 6 agent tasks](evaluation/) · [How it works](docs/)
 
-## Same Python code. 20 seconds sooner.
+## How much time does it save?
 
-We asked Glimmer to write a function that finds gaps in a calendar. The model alone took **23.78 s**. Standard DFlash took **4.64 s**. Glimmer Spark’s `code` profile took **3.51 s**. All three returned the exact same Python function and passed all 501 checks.
+![Standard DFlash vs code6 on a GB10. The 24 prompts took 201.03 s vs 141.39 s, with 21 of 23 automated tasks correct for both. Six agent tasks took 114.65 s vs 55.24 s, with five vs six solved.](docs/evaluation.svg)
+
+In the [24-prompt benchmark](evaluation/), both profiles failed the same two SQL tasks. For the [six maintenance tickets](evaluation/#six-repository-changes), the agent chose a file, edited it and ran regression tests. One retry accounts for most of the timing difference. These are single runs on this repository.
+
+### Same Python code. 20 seconds sooner.
+
+In an [earlier comparison](QUALITY.md), we asked Glimmer to write a function that finds gaps in a calendar. The model alone took **23.78 s**. Standard DFlash took **4.64 s**. Glimmer Spark’s `code` profile took **3.51 s**. All three returned the exact same Python function and passed all 501 checks.
 
 <details>
 <summary>See the exact code and second run</summary>
@@ -56,7 +62,7 @@ Run these commands from the project root as a regular user.
 ./install.sh
 ```
 
-The first command checks the tools and GPU offline. The second creates a Python environment under `.lab`, fetches pinned versions of llama.cpp and Glimmer Turbo, verifies the patch, builds the engines and runs the Python tests. It requires internet access. The project neither bundles nor downloads model weights. On a multi-GPU system, set `CUDA_VISIBLE_DEVICES` to a single numeric index before installation and launch.
+The first command checks the tools and GPU offline. The [patch guide](docs/patches.md) explains how the build checks the pinned source files. The second creates a Python environment under `.lab`, fetches pinned versions of llama.cpp and Glimmer Turbo, verifies the patch, builds the engines and runs the Python tests. It requires internet access. The project neither bundles nor downloads model weights. On a multi-GPU system, set `CUDA_VISIBLE_DEVICES` to a single numeric index before installation and launch.
 
 ## Start a model
 
@@ -113,12 +119,13 @@ Your editor and agents use one Chat Completions endpoint. With Glimmer and DFlas
 | Other model or missing pair, recognized edit | `lookup` proposes text from the prompt using native ngram-simple. |
 | Other model, free text, tools or JSON | `plain` takes priority when a second engine is available. |
 
-For generic models, the router recognizes edits when the last user message contains at least 256 characters, a fenced code block and an English or French editing instruction. If the preferred engine is busy, the other can take over. These fixed rules cannot guarantee the fastest route for every request. Automatic routing excludes the experimental `direct` profile because it failed calculation and JSON tests.
+For generic models, the [router](docs/routing.md) looks for an English or French editing instruction outside the code and at least 32 characters of recognizable source. Set the optional JSON field `glimmer_intent` to `edit` or `generate` to clarify the task. Tools and structured output take precedence. Check `X-Glimmer-Reason` for the decision. If the preferred engine is busy, the other can take over. These fixed rules cannot guarantee the fastest route for every request. Automatic routing excludes the experimental `direct` profile because it failed calculation and JSON tests.
 
-**Memory and concurrency.** By default the GB10 starts with four slots if available memory is at least twice the model file size plus 36 GiB. Otherwise it starts with one. Other GPUs default to one slot. Two or more slots launch two processes, each with its own copy of the weights and its own cache. The memory estimate is approximate. Start with `--slots 1` for large models. The default context is 16,384 tokens per slot, subject to the model’s limit.
+**Memory and concurrency.** By default the GB10 starts with four slots if available memory is at least twice the model file size plus 36 GiB. Otherwise it starts with one. Other GPUs default to one slot. By default, two or more slots start two processes, each with its own weights and cache. Use [`--single-engine`](docs/memory.md) to share one copy across slots. This keeps `batch` or `plain` and gives up the dedicated `code6` or `lookup` slot. The memory check then counts one model file plus the same reserve. On our [four-slot test](docs/memory.md), the single engine reduced the observed memory footprint by about 19 GiB. The memory estimate is approximate. Start with `--slots 1` for large models. The default context is 16,384 tokens per slot, subject to the model’s limit.
 
 ```bash
 ./glimmer.sh --slots 1 --ctx 65536
+./glimmer.sh --slots 4 --ctx 8192 --single-engine
 ./glimmer.sh --slots 32 --ctx 4096
 ```
 
@@ -135,7 +142,7 @@ python3 /path/to/glimmer-spark/edit.py --model auto --reuse src/module.py "Handl
 git apply --check proposal.diff
 ```
 
-## How much time does it save?
+## Earlier benchmarks
 
 ![Six tasks on a GB10 at temperature zero took 352.21 s with the model alone, 95.86 s with standard DFlash and 72.88 s with the code profile.](docs/baseline.svg)
 

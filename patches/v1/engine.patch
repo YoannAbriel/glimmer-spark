@@ -1,0 +1,145 @@
+diff --git a/common/spec-tree.cpp b/common/spec-tree.cpp
+--- a/common/spec-tree.cpp
++++ b/common/spec-tree.cpp
+@@ -1,4 +1,5 @@
+ #include "spec-tree.h"
++#include "spark-budget.hpp"
+
+ #include <algorithm>
+ #include <cmath>
+@@ -71,12 +72,15 @@
+
+ int32_t common_draft_tree_n() {
+     static const int32_t n = std::min(std::max(env_int("SPEC_TREE_N", 0), 0), 64);
+-    return n > 1 ? n : 0;
++    static const int spark_reserve = env_int("SPARK_COPY", 0) > 0 ?
++            std::clamp(env_int("SPARK_WIDTH", 24), 1, 256) : 0;
++    return n > 1 ? std::max(n, spark_reserve) : 0;
+ }
+
+ common_draft_tree_builder::options common_draft_tree_builder::options::from_env() {
+     options res;
+-    res.n_nodes = common_draft_tree_n();
++
++    res.n_nodes = common_draft_tree_n() ? std::clamp(env_int("SPEC_TREE_N", 0), 2, 64) : 0;
+     res.fitted  = env_int("SPEC_TREE_FIT", 1) != 0;
+     res.suffix  = env_int("SPEC_TREE_SFX", 1) != 0;
+     if (const char * e = getenv("SPEC_TREE_GROW")) {
+@@ -340,6 +344,7 @@
+ }
+
+ common_draft_tree common_draft_tree_builder::build(const lattice & lat, const options & opt, const draw_fn & draw) const {
++    static const spark::costs budget(std::getenv("SPARK_TREE_COST"));
+     int32_t N = opt.n_nodes;
+
+     // in expansion order
+@@ -409,7 +414,7 @@
+     while ((int32_t) nodes.size() < N && !queue.empty()) {
+         const entry e = queue.top();
+         const size_t n = nodes.size();
+-        if (n % 8 == 0 && n <= 24 && e.value <= opt.grow[n/8 - 1]) {
++        if (n % 8 == 0 && n <= 24 && !spark::grow(reach, e.value, budget, opt.grow[n/8 - 1])) {
+             N = (int32_t) n;
+             break;
+         }
+@@ -450,6 +455,7 @@
+         nodes.push_back(n);
+     }
+
++    spark::record(nodes.size());
+     // breadth-first
+     std::vector<int32_t> order(nodes.size()), inv(nodes.size());
+     for (size_t i = 0; i < order.size(); ++i) {
+diff --git a/common/speculative.cpp b/common/speculative.cpp
+--- a/common/speculative.cpp
++++ b/common/speculative.cpp
+@@ -1,3 +1,4 @@
++#include "spark-copy.hpp"
+ #include "ggml-lprof.h"
+ #include "speculative.h"
+
+@@ -1687,6 +1688,7 @@
+
+ // DFlash2: walks the lattice of the selector over the top-k candidates of the block
+ struct common_speculative_impl_draft_dflash2 final : public common_speculative_impl_draft_dflash {
++    std::vector<spark::cursor> cursors;
+     int32_t selector_top_k = 0;
+
+     // probabilistic drafting: one generator per sequence and the seed it was last seeded with (-1: reseed)
+@@ -1700,6 +1702,7 @@
+         : common_speculative_impl_draft_dflash(params, n_seq, COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH2)
+     {
+         selector_top_k = llama_model_dflash_selector_top_k(llama_get_model(this->params.ctx_dft));
++        cursors.resize(n_seq);
+         dflash2_rng.resize(n_seq);
+         dflash2_seed.assign(n_seq, -1);
+         tree_builders.resize(tree_opt.n_nodes > 0 ? n_seq : 0);
+@@ -1717,6 +1720,7 @@
+     void begin(llama_seq_id seq_id, const llama_tokens & prompt) override {
+         if (seq_id >= 0 && seq_id < (llama_seq_id) n_seq) {
+             // reseed per request rather than per round, or two identical requests differ
++            cursors[seq_id] = {int(prompt.size())};
+             dflash2_seed[seq_id] = -1;
+         }
+
+@@ -1742,6 +1746,14 @@
+             common_sampler_reset(smpls[seq_id].get());
+
+             const int32_t n = (int32_t) dp.pos0;
++
++            static const int threshold = std::getenv("SPARK_COPY") ? std::atoi(std::getenv("SPARK_COPY")) : 0;
++            static const int width = std::getenv("SPARK_WIDTH") ? std::atoi(std::getenv("SPARK_WIDTH")) : 24;
++            static const bool resume = std::getenv("SPARK_RESUME") != nullptr;
++            if (spark::propose(dp, common_draft_tree_n(), threshold, std::clamp(width, 1, 256),
++                               resume ? &cursors[seq_id] : nullptr)) {
++                continue;
++            }
+
+             const int32_t n_draft = params.n_max;
+             const int32_t n_block_tokens = n_draft + 1;
+diff --git a/src/llama-model-loader.cpp b/src/llama-model-loader.cpp
+--- a/src/llama-model-loader.cpp
++++ b/src/llama-model-loader.cpp
+@@ -1459,7 +1459,10 @@
+         // buft can have changed above, and the host buffer type also belongs to the GPU
+         buft_dev = ggml_backend_buft_get_device(buft);
+         if (t_meta->type == GGML_TYPE_Q4_K && op == GGML_OP_MUL_MAT && use_mmap && !no_alloc && !files.empty() && !scale_meta &&
+-                buft_dev && ggml_backend_dev_type(buft_dev) == GGML_BACKEND_DEVICE_TYPE_GPU && buft == ggml_backend_dev_buffer_type(buft_dev) && q4u_enabled()) {
++                buft_dev && (ggml_backend_dev_type(buft_dev) == GGML_BACKEND_DEVICE_TYPE_GPU ||
++                    (ggml_backend_dev_type(buft_dev) == GGML_BACKEND_DEVICE_TYPE_IGPU &&
++                     std::getenv("SPARK_IGPU_PACK") && std::string(ggml_backend_dev_name(buft_dev)).rfind("CUDA", 0) == 0)) &&
++                buft == ggml_backend_dev_buffer_type(buft_dev) && q4u_enabled()) {
+             ggml_tensor t_q4u = *t_meta;
+             t_q4u.type  = GGML_TYPE_Q4_U;
+             t_q4u.nb[0] = ggml_type_size(GGML_TYPE_Q4_U);
+@@ -1472,7 +1475,7 @@
+                     mapping = std::make_unique<llama_mmap>(files[w.idx].get());
+                 }
+                 if (q4u_is_uniform((const uint8_t *) mapping->addr() + w.offs, ggml_nelements(t_meta)/256)) {
+-                    *t_meta = t_q4u;
++                    *t_meta = t_q4u; if (std::getenv("SPARK_TRACE")) std::fprintf(stderr, "[spark-pack] converted tensor\n");
+                 }
+             }
+         }
+diff --git a/tests/test-tree.cpp b/tests/test-tree.cpp
+--- a/tests/test-tree.cpp
++++ b/tests/test-tree.cpp
+@@ -16,7 +16,7 @@
+
+ static llama_context_ptr make_ctx(llama_model * model, ggml_type kt, uint32_t n_seq, bool kvu, int lid) {
+     llama_context_params p = llama_context_default_params();
+-    p.n_ctx = 1024; p.n_batch = 64; p.n_ubatch = 32; p.n_threads = 4; p.n_threads_batch = 4; p.swa_full = false;
++    p.n_ctx = 1024; p.n_batch = 128; p.n_ubatch = 128; p.n_threads = 4; p.n_threads_batch = 4; p.swa_full = false;
+     p.n_seq_max = n_seq; p.kv_unified = kvu;
+     p.type_k = kt; p.type_v = kt; p.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_ENABLED; p.no_perf = false;
+     llama_context_ptr c(llama_init_from_model(model, p)); GGML_ASSERT(c);
+@@ -78,6 +78,9 @@
+             for (int i = 0; i < N; ++i) inv[ord[i]] = i;
+             for (int i = 1; i < N; ++i) { tok.push_back(rtok()); dep.push_back(raw[ord[i]].first); par.push_back(inv[raw[ord[i]].second]); }
+         }
++        if (N == 128) { // spark linear chain
++            for (int i = 1; i < N; ++i) { par[i] = i - 1; dep[i] = i; }
++        }
+         auto path = [&](int n) { std::vector<int> p; for (; n >= 0; n = par[n]) p.push_back(n); std::reverse(p.begin(), p.end()); return p; };
+
+         common_batch bt(tre.get()), bn(neg.get());

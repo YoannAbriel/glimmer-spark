@@ -104,3 +104,87 @@ class EngineTests(unittest.TestCase):
             self.write_model(arch)
             with self.assertRaises(ValueError):
                 glimmer.routes(self.model, self.home, SPARK, 4)
+
+    def test_single_engine_uses_all_slots_for_linear_dflash(self):
+        import glimmer
+
+        self.write_model(b"muse-glimmer")
+        for slots in (2, 4, 32):
+            with self.subTest(slots=slots):
+                plan = glimmer.routes(
+                    self.model, self.home, SPARK, slots, single_engine=True
+                )
+                self.assertEqual(plan, [("batch", slots)])
+                ((mode, count),) = plan
+                cmd, env = glimmer.engine(self.model, mode, count, 4096, 18043, "local")
+                self.assertEqual(cmd[cmd.index("-np") + 1], str(slots))
+                self.assertEqual(cmd[cmd.index("-c") + 1], str(slots * 4096))
+                self.assertIn("draft-dflash2", cmd)
+                self.assertNotIn("SPEC_TREE_N", env)
+
+    def test_single_engine_other_models_use_plain_without_drafter(self):
+        import glimmer
+
+        self.write_model(b"gemma4")
+        self.assertEqual(
+            glimmer.routes(self.model, self.home, SPARK, 4, single_engine=True),
+            [("plain", 4)],
+        )
+        self.write_model(b"muse-glimmer")
+        self.assertEqual(
+            glimmer.routes(self.model, self.home, OTHER, 4, single_engine=True),
+            [("plain", 4)],
+        )
+        self.draft.unlink()
+        self.assertEqual(
+            glimmer.routes(self.model, self.home, SPARK, 4, single_engine=True),
+            [("plain", 4)],
+        )
+
+    def test_single_slot_still_uses_solo_acceleration(self):
+        import glimmer
+
+        for arch, expected in ((b"muse-glimmer", "code6"), (b"llama", "lookup")):
+            self.write_model(arch)
+            self.assertEqual(
+                glimmer.routes(self.model, self.home, SPARK, 1, single_engine=True),
+                [(expected, 1)],
+            )
+
+    def test_single_engine_retains_headroom_without_double_counting_weights(self):
+        import glimmer
+
+        self.assertEqual(glimmer.capacity(SPARK, 53, 17, 0, single_engine=True), 4)
+        self.assertEqual(glimmer.capacity(SPARK, 53, 17, 8, single_engine=True), 8)
+        self.assertEqual(glimmer.capacity(SPARK, 52, 17, 0, single_engine=True), 1)
+        self.assertEqual(glimmer.capacity(OTHER, 113, 17, 0, single_engine=True), 1)
+        with self.assertRaises(ValueError):
+            glimmer.capacity(SPARK, 52, 17, 8, single_engine=True)
+
+    def test_check_reports_a_single_engine_on_a_memory_limited_spark(self):
+        import io
+        from contextlib import redirect_stdout
+        from unittest.mock import patch
+
+        import glimmer
+
+        self.write_model(b"muse-glimmer")
+        # The file is sparse and used only for its size and metadata.
+        with self.model.open("ab") as f:
+            f.truncate(2**20)
+        args = ["glimmer.py", "--check", "--single-engine", "--slots", "4"]
+        output = io.StringIO()
+        with (
+            patch.object(glimmer.hardware, "detect", return_value=SPARK),
+            patch.object(glimmer.bench, "headroom", return_value=36 + 1.5 / 1024),
+            patch.object(glimmer.socket, "socket"),
+            patch.object(glimmer.bench, "WEIGHTS", self.home),
+            patch.object(glimmer.bench, "LAB", self.home),
+            patch.object(glimmer.sys, "argv", args),
+            redirect_stdout(output),
+        ):
+            binary = self.home / "build" / "bin" / "llama-server"
+            binary.parent.mkdir(parents=True)
+            binary.touch(mode=0o700)
+            glimmer.main()
+        self.assertIn("[('batch', 4)]", output.getvalue())

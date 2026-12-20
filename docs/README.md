@@ -35,6 +35,8 @@ These calculations use unrounded rates. They exclude prompt processing and any w
 
 In the simulator’s **Routing** tab, start with the four-slot example. Add one request to fill `batch`. Add another to trigger HTTP 429. Click request #1 and send a new request. It goes to `code6` again.
 
+Enable **Single engine** with four slots to see all four requests use one engine. This [saves memory](memory.md) and removes the dedicated tree or lookup slot. Turn it off to compare the default routes.
+
 Choose **Other GGUF**, then **Generate text** and **Edit a file**. The first request goes to `plain` and the recognized edit goes to `lookup`. With a single slot, only `lookup` loads for this model.
 
 The [32-slot Glimmer test on the Spark](../VALIDATION.md) checked 32 short answers, one on `code6` and 31 on `batch`. All were correct on that exercise. Sustained throughput for 32 coding agents remains unmeasured.
@@ -42,6 +44,8 @@ The [32-slot Glimmer test on the Spark](../VALIDATION.md) checked 32 short answe
 ## 4. What should you measure for coding tasks?
 
 ![The same six tasks took 352.21 s with the model alone, 95.86 s with standard DFlash and 72.88 s with the code profile.](baseline.svg)
+
+The [expanded benchmark](../evaluation/) measures 24 prompts and six agent tasks with patch application and testing. The charts in this section show earlier experiments.
 
 The [initial comparison](../QUALITY.md) used the same six prompts at temperature zero. All profiles passed the same automated checks. Only two answers were identical across all three profiles. Open the [HTML comparison](../results/comparison.html) locally to review the solutions side by side.
 
