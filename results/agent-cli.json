@@ -1,0 +1,70 @@
+{
+  "fixture": {
+    "batch1": {
+      "times": [
+        9.294821599964052
+      ],
+      "hashes": [
+        "11b7a298052a5a94bc43955182ebd99742efb4431c182537faa650a253f982de",
+        "be701e7f077be933bf50d19324af583734477774b35917159297ebcb47f6a187",
+        "be8d951ec60b29e9334c792cc101896f786f888aa784cbd1cd48914eda61896f"
+      ]
+    },
+    "batch2": {
+      "times": [
+        9.210362524958327
+      ],
+      "hashes": [
+        "11b7a298052a5a94bc43955182ebd99742efb4431c182537faa650a253f982de",
+        "be701e7f077be933bf50d19324af583734477774b35917159297ebcb47f6a187",
+        "be8d951ec60b29e9334c792cc101896f786f888aa784cbd1cd48914eda61896f"
+      ]
+    },
+    "single1": {
+      "times": [
+        6.478266944992356,
+        7.6888397799339145,
+        6.4188598829787225
+      ],
+      "hashes": [
+        "11b7a298052a5a94bc43955182ebd99742efb4431c182537faa650a253f982de",
+        "be701e7f077be933bf50d19324af583734477774b35917159297ebcb47f6a187",
+        "be8d951ec60b29e9334c792cc101896f786f888aa784cbd1cd48914eda61896f"
+      ]
+    },
+    "single2": {
+      "times": [
+        6.323351708007976,
+        7.526025553001091,
+        6.297211374971084
+      ],
+      "hashes": [
+        "11b7a298052a5a94bc43955182ebd99742efb4431c182537faa650a253f982de",
+        "be701e7f077be933bf50d19324af583734477774b35917159297ebcb47f6a187",
+        "be8d951ec60b29e9334c792cc101896f786f888aa784cbd1cd48914eda61896f"
+      ]
+    }
+  },
+  "tickets": [
+    {
+      "resolved": true,
+      "FAIL_TO_PASS": 1,
+      "PASS_TO_PASS": 77,
+      "observed": 1,
+      "task": "pytest-dev__pytest-7432",
+      "proposal_seconds": 16.593703208025545,
+      "total_seconds": 21.40662437491119,
+      "patch_sha": "d497b324e3d5585e0632d83d34dbe6de8c784059af9fce7e063a7296d96b5dea"
+    },
+    {
+      "resolved": true,
+      "FAIL_TO_PASS": 1,
+      "PASS_TO_PASS": 43,
+      "observed": 1,
+      "task": "sympy__sympy-12096",
+      "proposal_seconds": 10.588140166830271,
+      "total_seconds": 15.497553708963096,
+      "patch_sha": "5824dc636588b040dd84a303514cfff36a7c4b6e3090c1be318c6022645b432d"
+    }
+  ]
+}

@@ -12,8 +12,8 @@ from evaluation.verified.pilot import sha
 from evaluation.verified.prepare import dataset
 
 from .feedback import diagnostic
-from .prepare import ROOT, images
-from .run import MODES, RETRIES, trial, trial_input, truncated
+from .prepare import EXCLUDED, ROOT, images
+from .run import AUTO, MODES, RETRIES, trial, trial_input, truncated
 
 
 def replay(ticket, profile, row):
@@ -26,12 +26,13 @@ def replay(ticket, profile, row):
         raise ValueError("Wrong snapshot or profile")
     calls = iter(row["calls"])
 
-    def ask(body):
+    def ask(body, *, prefill=False):
         call = next(calls, None)
         if (
             not call
             or call["task"] != task
             or call["request_sha"] != suite.digest(body)
+            or call.get("prefill", False) is not prefill
             or call["cache_n"] != 0
             or call["evaluated"] != call["prompt_tokens"]
         ):
@@ -45,7 +46,7 @@ def replay(ticket, profile, row):
         or next(calls, None) is not None
         or any(
             result.get(k) != row.get(k)
-            for k in ("calls", "opened", "paths", "diff", "error")
+            for k in ("calls", "opened", "paths", "diff", "error", "route", "shared")
         )
     ):
         raise ValueError(f"Trajectory mismatch for {task}")
@@ -56,7 +57,7 @@ def score(ticket, profile):
     from swebench.harness.test_spec.test_spec import make_test_spec
 
     task = ticket["instance_id"]
-    pins = images() | images(True)
+    pins = images() | images(True) | images(routing=True)
     row = json.loads((ROOT / f"{task}.{profile}.json").read_text())
     result = replay(trial_input(task, profile), profile, row)
     summary = {
@@ -78,6 +79,11 @@ def score(ticket, profile):
         }
         for c in row["calls"]
     ]
+    if profile in AUTO:
+        summary["route"] = result["route"]
+        summary["shared"] = result["shared"]
+        for call, raw in zip(summary["calls"], row["calls"], strict=True):
+            call["prefill"] = raw.get("prefill", False)
     if result["diff"]:
         start = time.monotonic()
         spec = make_test_spec(ticket, namespace="swebench")
@@ -106,8 +112,9 @@ def main():
     parser.add_argument("mode", choices=(*MODES, "controls"))
     parser.add_argument("--task")
     parser.add_argument("--sphinx", action="store_true")
+    parser.add_argument("--routing", action="store_true")
     args = parser.parse_args()
-    pins = images(args.sphinx)
+    pins = images(args.sphinx, routing=args.routing)
     if args.task and args.task not in pins:
         parser.error("Unknown task for this suite")
     tasks = dataset(cases=pins)
@@ -120,9 +127,11 @@ def main():
         if args.mode == "guided" and not trial_input(task, "guided")["locations"]:
             return
         if args.mode == "controls":
-            _, result = controls(tasks[task], images=pins)
+            _, result = controls(
+                tasks[task], images=pins, expected_failure=task in EXCLUDED
+            )
             (ROOT / f"{task}.control").write_text(json.dumps(result))
-        else:
+        elif task not in EXCLUDED:
             score(tasks[task], args.mode)
 
     with ThreadPoolExecutor(2) as pool:

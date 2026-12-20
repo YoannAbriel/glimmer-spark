@@ -88,13 +88,7 @@ def request(name):
     }
 
 
-def generate(proc, log, name, body=None):
-    bench.guard()
-    start = log.stat().st_size
-    payload = json.dumps(
-        request(name) if body is None else body, sort_keys=True
-    ).encode()
-    t = time.monotonic()
+def _post(proc, endpoint, payload):
     with subprocess.Popen(
         [
             "curl",
@@ -108,7 +102,7 @@ def generate(proc, log, name, body=None):
             "Content-Type: application/json",
             "--data-binary",
             "@-",
-            bench.URL + "/v1/chat/completions",
+            bench.URL + endpoint,
         ],
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
@@ -128,16 +122,69 @@ def generate(proc, log, name, body=None):
         finally:
             if call.poll() is None:
                 call.terminate()
-    wall = round(time.monotonic() - t, 4)
     if call.returncode:
         raise RuntimeError("HTTP error")
-    response = json.loads(raw)
+    return json.loads(raw)
+
+
+def prefill_request(body, prompt):
+    """Use the native completion endpoint only for the lab's text-only requests."""
+    if (
+        set(body) != set(request("queue"))
+        or len(body["messages"]) != 1
+        or set(body["messages"][0]) != {"role", "content"}
+        or body["messages"][0]["role"] != "user"
+        or not isinstance(body["messages"][0]["content"], str)
+        or not prompt.endswith("<|eot|><|start|>assistant")
+    ):
+        raise ValueError("Expected a single Glimmer user turn without tools")
+    return {
+        "prompt": prompt + " to=user<|message|>",
+        "n_predict": body["max_tokens"],
+        **{k: body[k] for k in ("temperature", "seed", "ignore_eos", "cache_prompt")},
+    }
+
+
+def prefill_response(raw):
+    """Expose the same termination and timing fields used by the chat trials."""
+    if raw["truncated"] or raw["stop_type"] not in ("limit", "eos", "word"):
+        raise ValueError("Unexpected completion stop or truncated input")
+    return {
+        "choices": [
+            {
+                "message": {"content": raw["content"]},
+                "finish_reason": "length" if raw["stop_type"] == "limit" else "stop",
+            }
+        ],
+        "usage": {
+            "completion_tokens": raw["tokens_predicted"],
+            "prompt_tokens": raw["tokens_evaluated"],
+        },
+        "timings": raw["timings"],
+    }
+
+
+def generate(proc, log, name, body=None, *, prefill=False):
+    bench.guard()
+    start = log.stat().st_size
+    if body is None:
+        body = request(name)
+    payload = json.dumps(body, sort_keys=True).encode()
+    t = time.monotonic()
+    if prefill:
+        prompt = _post(proc, "/apply-template", payload)["prompt"]
+        native = json.dumps(prefill_request(body, prompt), sort_keys=True).encode()
+        response = prefill_response(_post(proc, "/completion", native))
+    else:
+        response = _post(proc, "/v1/chat/completions", payload)
+    wall = round(time.monotonic() - t, 4)
     choice = response["choices"][0]
     text = choice["message"].get("content") or ""
     timings = response["timings"]
     trace = log.read_bytes()[start:]
     bench.guard()
     return {
+        **({"prefill": True} if prefill else {}),
         "task": name,
         "request_sha": hashlib.sha256(payload).hexdigest(),
         "text": text,

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="498" viewBox="0 0 1120 498" role="img" aria-labelledby="title desc">
+<title id="title">One model load, two ways to generate a patch</title>
+<desc id="desc">Fifteen new issues on DGX Spark. Fast and both routing settings solved the same ten. Direct was quickest but missed one of those fixes. Times exclude testing and startup.</desc>
+<rect width="1120" height="498" rx="20" fill="#F3F7FE"/>
+<g font-family="Arial,Helvetica,sans-serif" fill="#10284B">
+<text x="36" y="54" font-size="37" font-weight="700">How often should the agent stop to reason?</text>
+<text x="38" y="91" font-size="22" fill="#425E83">15 new issues   /   Django, pytest, Sphinx and SymPy   /   DGX Spark GB10</text>
+<rect x="30" y="118" width="1060" height="300" rx="14" fill="#fff"/>
+<g font-size="20" fill="#425E83" font-weight="600">
+<text x="52" y="157">Starting rule</text>
+<text x="326" y="157">Agent time before testing</text>
+<text x="1051" y="157" text-anchor="end">Fixed</text>
+</g>
+<g transform="translate(0 181)" font-size="23" font-weight="700">
+<text x="52" y="25">Always fast</text>
+<rect x="326" width="438" height="31" rx="5" fill="#EDF2FB"/>
+<rect x="326" width="438.00" height="31" rx="5" fill="#3F62BC"/>
+<text x="922" y="25" text-anchor="end">359.21 s</text>
+<text x="1051" y="25" text-anchor="end">10/15</text>
+</g>
+<g transform="translate(0 239)" font-size="23" font-weight="700">
+<text x="52" y="25">Auto · 2 files</text>
+<rect x="326" width="438" height="31" rx="5" fill="#EDF2FB"/>
+<rect x="326" width="211.98" height="31" rx="5" fill="#087B70"/>
+<text x="922" y="25" text-anchor="end">173.85 s</text>
+<text x="1051" y="25" text-anchor="end">10/15</text>
+</g>
+<g transform="translate(0 297)" font-size="23" font-weight="700">
+<text x="52" y="25">Auto · 4 files</text>
+<rect x="326" width="438" height="31" rx="5" fill="#EDF2FB"/>
+<rect x="326" width="165.34" height="31" rx="5" fill="#087B70"/>
+<text x="922" y="25" text-anchor="end">135.60 s</text>
+<text x="1051" y="25" text-anchor="end">10/15</text>
+</g>
+<g transform="translate(0 355)" font-size="23" font-weight="700">
+<text x="52" y="25">Always direct</text>
+<rect x="326" width="438" height="31" rx="5" fill="#EDF2FB"/>
+<rect x="326" width="119.80" height="31" rx="5" fill="#3F62BC"/>
+<text x="922" y="25" text-anchor="end">98.25 s</text>
+<text x="1051" y="25" text-anchor="end">9/15</text>
+</g>
+<text x="38" y="463" font-size="21" fill="#425E83">Auto starts with reasoning when a name in the issue is defined in at least 2 or 4 files.</text>
+</g>
+</svg>

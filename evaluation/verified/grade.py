@@ -2,12 +2,52 @@
 
 import base64
 import json
+import re
 import subprocess
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 
 from .pilot import CASES, ROOT
 from .prepare import IMAGES, container, dataset
+
+
+def test_timeout(count):
+    return 900 if count > 1000 else 240
+
+
+def setup_script(script, diff):
+    setup = "export PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1\n"
+    # Some harness scripts switch the entire tree before installing tests.
+    # Do that first so the checkout cannot overwrite or reject a candidate.
+    checkout = re.search(r"^git checkout ([0-9a-f]{40})[ \t]*$", script, re.MULTILINE)
+    if checkout:
+        # A full checkout also resets the image's pytest result reporting.
+        setup += "export PYTEST_ADDOPTS=-rA\n"
+        setup += f"git checkout --detach {checkout[1]} || exit 41\n"
+    if diff:
+        payload = base64.b64encode(diff.encode()).decode()
+        setup += f"echo '{payload}' | base64 -d | git apply --whitespace=nowarn - || exit 42\n"
+    return setup
+
+
+def added_import_crash(diff, log):
+    """Separate a patch breaking test startup from infrastructure failures."""
+    _, start, output = log.partition(">>>>> Start Test Output")
+    tests, end, _ = output.partition(">>>>> End Test Output")
+    if not start or not end:
+        return False
+    additions = set()
+    path = None
+    for line in diff.splitlines():
+        if line.startswith("+++ b/"):
+            path = line[6:]
+        elif path and line.startswith(("+from ", "+import ")):
+            additions.add((path, line[1:].strip()))
+    frames = re.findall(
+        r'File "/testbed/([^"\n]+)", line \d+, in <module>\n +([^\n]+)\nImportError:',
+        tests,
+    )
+    return any((filename, line.strip()) in additions for filename, line in frames)
 
 
 def evaluate(spec, image, diff, label, *, images=IMAGES):
@@ -18,10 +58,7 @@ def evaluate(spec, image, diff, label, *, images=IMAGES):
         raise ValueError("Unexpected test image")
     name = "glimmer-eval-" + uuid.uuid4().hex
     log = ROOT / f"{task}-{label}.log"
-    setup = "export PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1\n"
-    if diff:
-        payload = base64.b64encode(diff.encode()).decode()
-        setup += f"echo '{payload}' | base64 -d | git apply --whitespace=nowarn - || exit 42\n"
+    setup = setup_script(spec.eval_script, diff)
     cmd = container(image)
     cmd[2:2] = ["--name", name]
     with log.open("wb") as out:
@@ -31,7 +68,7 @@ def evaluate(spec, image, diff, label, *, images=IMAGES):
                 input=(setup + spec.eval_script).encode(),
                 stdout=out,
                 stderr=subprocess.STDOUT,
-                timeout=240,
+                timeout=test_timeout(len(spec.PASS_TO_PASS) + len(spec.FAIL_TO_PASS)),
                 check=False,
             )
         except subprocess.TimeoutExpired:
@@ -42,6 +79,14 @@ def evaluate(spec, image, diff, label, *, images=IMAGES):
     prediction = {"instance_id": task, "model_name_or_path": label, "model_patch": diff}
     status, found = get_logs_eval(spec, str(log))
     if not found or not status:
+        if label.startswith("explore-") and added_import_crash(diff, log.read_text()):
+            return {
+                "resolved": False,
+                "failure": "import_error",
+                "FAIL_TO_PASS": 0,
+                "PASS_TO_PASS": 0,
+                "observed": 0,
+            }
         raise RuntimeError(f"Missing test results: see {log}")
     if label == "base":
         # Django subtests may append the next case to the same output line.
@@ -66,7 +111,7 @@ def evaluate(spec, image, diff, label, *, images=IMAGES):
     }
 
 
-def controls(ticket, *, images=IMAGES):
+def controls(ticket, *, images=IMAGES, expected_failure=False):
     from swebench.harness.test_spec.test_spec import make_test_spec
 
     spec = make_test_spec(ticket, namespace="swebench")
@@ -74,7 +119,10 @@ def controls(ticket, *, images=IMAGES):
     image = images[task]
     base = evaluate(spec, image, "", "base", images=images)
     gold = evaluate(spec, image, ticket["patch"], "gold", images=images)
-    if (
+    if expected_failure:
+        if gold["resolved"]:
+            raise ValueError(f"Previously excluded reference now passes: {task}")
+    elif (
         base["FAIL_TO_PASS"]
         or base["PASS_TO_PASS"] != len(spec.PASS_TO_PASS)
         or not gold["resolved"]

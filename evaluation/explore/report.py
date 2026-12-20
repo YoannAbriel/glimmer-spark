@@ -8,7 +8,7 @@ from pathlib import Path
 from evaluation.verified.pilot import DATA_SHA, sha
 
 from .prepare import ROOT, images
-from .run import trial_input, truncated
+from .run import AUTO, trial_input, truncated
 from .score import replay
 
 MODES = ("reference", "code6", "fast")
@@ -25,8 +25,13 @@ def checked_score(task, mode):
     ):
         raise ValueError(f"Grade does not match local run: {task} {mode}")
     for call, raw in zip(score["calls"], result["calls"], strict=True):
-        if any(raw[k] != v for k, v in call.items()):
+        if any(
+            (raw.get(k, False) if k == "prefill" else raw[k]) != v
+            for k, v in call.items()
+        ):
             raise ValueError("Call record mismatch")
+    if mode in AUTO and any(score[k] != result[k] for k in ("route", "shared")):
+        raise ValueError("Routing decision mismatch")
     score["direct"] = result["direct"]
     return score
 

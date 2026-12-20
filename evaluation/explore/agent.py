@@ -9,6 +9,8 @@ import time
 import quality
 from evaluation import agent as single
 
+from .routing import choose
+
 WORDS = re.compile(r"[A-Za-z_]\w{2,}")
 BLOCK = re.compile(
     r"FILE ([a-zA-Z0-9_/]+\.py)\n(<<<<<<< SEARCH\n.*?\n>>>>>>> REPLACE)(?=\n|$)",
@@ -208,28 +210,81 @@ def normalize_selection(hits, text):
     return text
 
 
-def solve(ticket, ask, *, fast=False, adaptive=False, tolerate_intro=False):
+def looks_comment_only(diff):
+    """Flag obvious non-fixes for review without rejecting documentation edits."""
+    changes = [
+        line[1:].strip()
+        for line in diff.splitlines()
+        if line.startswith(("+", "-")) and not line.startswith(("--- a/", "+++ b/"))
+    ]
+    return bool(changes) and all(not line or line.startswith("#") for line in changes)
+
+
+def reconsider(files, opened, answer):
+    """Use one rejected block as a location hint. Never apply the rejected edit."""
+    raw = answer.strip()
+    match = BLOCK.match(raw)
+    if not match or match.end() != len(raw):
+        return None
+    path, block = match.groups()
+    if path in opened or path not in files:
+        return None
+    source = files[path]
+    lines = source.splitlines()
+    if not lines:
+        return None
+    line = 1
+    if len(lines) > 950 or len(source) >= 48000:
+        wanted = set(block.split("\n=======\n", 1)[0].splitlines()[1:])
+        counts = collections.Counter(lines)
+        anchors = [
+            (len(text.strip()), i)
+            for i, text in enumerate(lines, 1)
+            if text in wanted and text.strip() and counts[text] == 1
+        ]
+        if not anchors:
+            return None
+        line = max(anchors)[1]
+    try:
+        return read(files, f"{path}:{line}")
+    except ValueError:
+        return None
+
+
+def solve(
+    ticket,
+    ask,
+    *,
+    fast=False,
+    adaptive=False,
+    tolerate_intro=False,
+    auto=False,
+    minimum=2,
+    reopen=False,
+):
     start = time.monotonic()
     files = ticket["files"]
     issue = "Issue:\n" + ticket["problem_statement"]
     calls = []
+    prefill = False
 
     def generate(prompt, extend):
         body = quality.request("queue")
         body["messages"][0]["content"] = prompt
         if extend:
             body["max_tokens"] *= 2
-        row = ask(body)
+        row = ask(body, prefill=prefill) if auto else ask(body)
         calls.append(row)
         return row["text"]
 
-    def attempt(prompt, parse):
+    def attempt(prompt, parse, refresh=None):
+        nonlocal prefill
         for i in range(2):
             answer = generate(
                 prompt, adaptive and i == 1 and calls[-1]["stop"] == "length"
             )
             try:
-                if adaptive and calls[-1]["stop"] == "length":
+                if (adaptive or auto) and calls[-1]["stop"] == "length":
                     raise ValueError(
                         "Answer truncated. Use shorter blocks and be concise."
                     )
@@ -237,10 +292,23 @@ def solve(ticket, ask, *, fast=False, adaptive=False, tolerate_intro=False):
             except ValueError as exc:
                 if i:
                     raise RejectedAnswer(str(exc)) from exc
+                # Keep the existing retry bound. Prefer reasoning from here on.
+                prefill = False
+                if refresh and calls[-1]["stop"] != "length":
+                    replacement = refresh(answer)
+                    if replacement:
+                        prompt = replacement
+                        continue
                 prompt += f"\nYour last answer was rejected: {exc}\nReturn the complete corrected answer."
 
     result = {"calls": calls, "opened": [], "paths": [], "diff": ""}
     hits = search(files, ticket["problem_statement"])
+    if auto:
+        result["route"], result["shared"] = choose(
+            hits, ticket["problem_statement"], minimum=minimum
+        )
+        prefill = result["route"] == "direct"
+        fast = True
     direct = shortcut(files, hits) if fast else None
     if fast and ticket.get("locations"):
         # A qualified source reference takes precedence over generic namesakes.
@@ -257,10 +325,32 @@ def solve(ticket, ask, *, fast=False, adaptive=False, tolerate_intro=False):
             ),
         )
         result["opened"] = list(context)
-        source = "\n".join(f"FILE {path}\n{code}" for path, code in context.items())
+
+        def edit_prompt():
+            source = "\n".join(f"FILE {path}\n{code}" for path, code in context.items())
+            return issue + "\nSource excerpts:\n" + source + "\n" + GUIDE
+
+        def refresh(answer):
+            nonlocal context
+            alternative = reconsider(files, context, answer)
+            if alternative:
+                context = alternative
+                result["opened"].extend(context)
+                return edit_prompt()
+            return None
+
+        def parse_edit(text):
+            diff, paths = edit(files, context, text)
+            if prefill and looks_comment_only(diff):
+                raise ValueError(
+                    "Only comments or blank lines changed. Fix the behavior."
+                )
+            return diff, paths
+
         result["diff"], result["paths"] = attempt(
-            issue + "\nSource excerpts:\n" + source + "\n" + GUIDE,
-            lambda text: edit(files, context, text),
+            edit_prompt(),
+            parse_edit,
+            refresh if reopen else None,
         )
     except RejectedAnswer as exc:
         result["error"] = str(exc)

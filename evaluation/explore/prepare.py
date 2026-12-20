@@ -13,8 +13,19 @@ from evaluation.verified.prepare import IMAGES, container, dataset
 
 ROOT = Path(".lab/explore")
 
+# Keep the full selection public, including failed reference controls.
+EXCLUDED = {
+    "django__django-10097": "Full Django suite fails on the original and reference revisions",
+    "sphinx-doc__sphinx-8269": "External link checks fail offline",
+    "sphinx-doc__sphinx-8475": "External link checks fail offline",
+}
 
-def images(sphinx=False):
+
+def images(sphinx=False, *, routing=False):
+    if routing and sphinx:
+        raise ValueError("Choose one suite")
+    if routing:
+        return json.loads(Path(__file__).with_name("routing.json").read_text())
     if sphinx:
         return json.loads(Path(__file__).with_name("sphinx.json").read_text())
     return IMAGES | json.loads(Path(__file__).with_name("extra.json").read_text())
@@ -25,6 +36,7 @@ def snapshot(image, row):
         "django/django": "django/",
         "pytest-dev/pytest": "src/_pytest/",
         "sphinx-doc/sphinx": "sphinx/",
+        "sympy/sympy": "sympy/",
     }[row["repo"]]
     raw = subprocess.check_output(
         container(image)
@@ -67,5 +79,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pull", action="store_true")
     parser.add_argument("--sphinx", action="store_true")
+    parser.add_argument("--routing", action="store_true")
     args = parser.parse_args()
-    prepare(images(args.sphinx), args.pull)
+    prepare(images(args.sphinx, routing=args.routing), args.pull)

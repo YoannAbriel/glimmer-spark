@@ -2,6 +2,7 @@
 
 import argparse
 import io
+import json
 import re
 import signal
 import subprocess
@@ -11,7 +12,8 @@ from pathlib import Path
 import quality
 from evaluation import suite
 
-from .agent import solve
+from .agent import looks_comment_only, search, solve
+from .routing import choose
 
 
 def repository(repo):
@@ -74,72 +76,168 @@ def prioritize(files, issue):
     return list(dict.fromkeys(refs))
 
 
-def looks_comment_only(diff):
-    """Flag obvious non-fixes for review without rejecting documentation edits."""
-    changes = [
-        line[1:].strip()
-        for line in diff.splitlines()
-        if line.startswith(("+", "-")) and not line.startswith(("--- a/", "+++ b/"))
-    ]
-    return bool(changes) and all(not line or line.startswith("#") for line in changes)
+def show_route(route, shared):
+    print(f"Initial mode: {route}")
+    for symbol, paths in shared.items():
+        print(f"{symbol} appears in {', '.join(paths)}")
+    if not shared:
+        print("No shared symbol detected in the top ten hits.")
+
+
+def valid_issue(text):
+    return isinstance(text, str) and text.strip() and len(text) <= 8000
+
+
+def read_batch(path):
+    issues = []
+    with path.open(encoding="utf-8") as stream:
+        for i, line in enumerate(stream, 1):
+            item = json.loads(line)
+            if (
+                not isinstance(item, dict)
+                or set(item) != {"issue"}
+                or not valid_issue(item["issue"])
+            ):
+                raise ValueError(
+                    f"Expected one issue of 1 to 8000 characters on line {i}."
+                )
+            issues.append(item["issue"])
+    if not issues:
+        raise ValueError("Empty batch.")
+    return issues
+
+
+def call_modes(result):
+    return ["direct" if c.get("prefill") else "fast" for c in result["calls"]]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("repo", type=Path)
-    parser.add_argument(
-        "--issue", required=True, help="Plain-text issue description or - for stdin"
+    inputs = parser.add_mutually_exclusive_group(required=True)
+    inputs.add_argument("--issue", help="Plain-text issue description or - for stdin")
+    inputs.add_argument(
+        "--batch",
+        type=Path,
+        help="JSONL file of independent issues for --auto. Use a new output directory.",
     )
-    parser.add_argument(
-        "--out", type=Path, required=True, help="New .patch or .diff file"
+    outputs = parser.add_mutually_exclusive_group(required=True)
+    outputs.add_argument(
+        "--out", type=Path, help="New .patch or .diff file, or batch directory"
+    )
+    outputs.add_argument(
+        "--preview",
+        action="store_true",
+        help="Show the auto route on CPU without starting a model.",
     )
     parser.add_argument(
         "--fast",
         action="store_true",
         help="Skip the location request when top hits agree",
     )
-    parser.add_argument(
+    profiles = parser.add_mutually_exclusive_group()
+    profiles.add_argument(
+        "--auto",
+        action="store_true",
+        help="Select direct or reasoning per issue on one code6 server. Includes --fast.",
+    )
+    profiles.add_argument(
         "--direct",
         action="store_true",
         help="Experiment with the plain-text direct profile. Check the resulting patch carefully.",
     )
+    parser.add_argument(
+        "--min-files",
+        type=int,
+        choices=range(2, 11),
+        help="Minimum number of files defining one named symbol for auto to use fast (default 2).",
+    )
     args = parser.parse_args()
-    if args.issue == "-":
-        args.issue = sys.stdin.read(8001)
-    if not args.issue.strip() or len(args.issue) > 8000:
-        parser.error("Use a nonempty issue of at most 8,000 characters.")
-    if args.out.suffix not in {".diff", ".patch"} or args.out.exists():
+    if args.min_files is not None and not args.auto:
+        parser.error("--min-files requires --auto")
+    if (args.preview or args.batch) and not args.auto:
+        parser.error("--preview and --batch require --auto")
+    if args.batch:
+        try:
+            issues = read_batch(args.batch)
+        except (ValueError, OSError) as exc:
+            parser.error(str(exc))
+    else:
+        issue = sys.stdin.read(8001) if args.issue == "-" else args.issue
+        if not valid_issue(issue):
+            parser.error("Use a nonempty issue of at most 8,000 characters.")
+        issues = [issue]
+    if args.out and (args.out.exists() or args.out.is_symlink()):
+        parser.error("Choose a new output path.")
+    if args.out and not args.batch and args.out.suffix not in {".diff", ".patch"}:
         parser.error("Choose a new .patch or .diff file.")
     revision, files = repository(args.repo)
     print(f"Reading {len(files)} Python files at {revision}")
+    minimum = args.min_files or 2
+    if args.preview:
+        for i, issue in enumerate(issues, 1):
+            print(f"Issue {i}")
+            show_route(*choose(search(files, issue), issue, minimum=minimum))
+        return
+    if args.batch:
+        args.out.mkdir()
+    failures = 0
     with suite.session("direct" if args.direct else "code6", "propose") as (proc, log):
 
-        def ask(body):
-            return quality.generate(proc, log, "propose", body)
+        def ask(body, *, prefill=False):
+            return quality.generate(proc, log, "propose", body, prefill=prefill)
 
-        result = solve(
-            {
-                "problem_statement": args.issue,
-                "files": files,
-                "locations": prioritize(files, args.issue),
-            },
-            ask,
-            fast=args.fast,
-            adaptive=True,
-            tolerate_intro=True,
-        )
-    if not result["diff"]:
-        raise SystemExit(result["error"])
-    if looks_comment_only(result["diff"]):
-        print(
-            "Warning: only blank lines or apparent comments changed. Verify the fix.",
-            file=sys.stderr,
-        )
-    with args.out.open("x", encoding="utf-8", newline="") as out:
-        out.write(result["diff"])
-    print(
-        f"Review {args.out} before applying. No tests run. Used {len(result['calls'])} model request(s) in {result['elapsed']:.2f} s."
-    )
+        for i, issue in enumerate(issues, 1):
+            result = solve(
+                {
+                    "problem_statement": issue,
+                    "files": files,
+                    "locations": prioritize(files, issue),
+                },
+                ask,
+                fast=args.fast,
+                auto=args.auto,
+                reopen=args.auto,
+                minimum=minimum,
+                adaptive=True,
+                tolerate_intro=True,
+            )
+            path = args.out / f"{i:04}.patch" if args.batch else args.out
+            if args.auto:
+                show_route(result["route"], result["shared"])
+                print("Calls: " + " -> ".join(call_modes(result)))
+            if result["diff"]:
+                if looks_comment_only(result["diff"]):
+                    print(
+                        "Warning: only blank lines or apparent comments changed. Verify the fix.",
+                        file=sys.stderr,
+                    )
+                with path.open("x", encoding="utf-8", newline="") as out:
+                    out.write(result["diff"])
+                print(
+                    f"Review {path} before applying. No tests run. Used {len(result['calls'])} model request(s) in {result['elapsed']:.2f} s."
+                )
+            elif not args.batch:
+                raise SystemExit(result["error"])
+            else:
+                print(f"Issue {i}: {result['error']}", file=sys.stderr)
+                failures += 1
+            if args.batch:
+                record = {
+                    "index": i,
+                    "revision": revision,
+                    "route": result["route"],
+                    "calls": call_modes(result),
+                    "seconds": result["elapsed"],
+                    "tokens": sum(c["tokens"] for c in result["calls"]),
+                    "patch": path.name if result["diff"] else None,
+                }
+                with (args.out / "report.jsonl").open(
+                    "x" if i == 1 else "a", encoding="utf-8"
+                ) as out:
+                    out.write(json.dumps(record) + "\n")
+    if failures:
+        raise SystemExit(f"{failures} issue(s) produced no patch.")
 
 
 if __name__ == "__main__":

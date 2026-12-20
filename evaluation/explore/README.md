@@ -2,6 +2,8 @@
 
 [Per-issue measurements](../../results/explore.jsonl) · [Search and editing code](agent.py) · [Try your own repository](../../#propose-a-python-fix) · [Earlier known-file experiment](../verified/)
 
+**[Automatic routing on one server](AUTO.md)** adds 15 more evaluable tickets, including six from SymPy. It also covers the CPU preview, paired calibration and recovery from a wrong file choice.
+
 **[Follow-up on 15 issues](TRANSFER.md)** adds a third project, two direct runs and a test-assisted repair that required zero extra model calls. The original ten runs below are unchanged.
 
 **The same eight issues passed in all three runs.** The shortcut saved 33.60 seconds over code6 alone (19.7%) and 94.07 seconds over standard DFlash (40.7%). These figures measure agent work before tests on this sample.

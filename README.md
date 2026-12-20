@@ -2,13 +2,24 @@
 
 **Glimmer Spark helps your local AI write code faster.** Run it on an NVIDIA DGX Spark and connect your editor and coding agents to the same server. When you edit a file, it can reuse unchanged code instead of generating it all over again.
 
-[Get started](QUICKSTART.md) · [Try the offline demo](#try-it-without-a-gpu) · [15 real issues](evaluation/explore/TRANSFER.md) · [Other benchmarks](evaluation/) · [How it works](docs/)
+[Get started](QUICKSTART.md) · [Try the offline demo](#try-it-without-a-gpu) · [Agent benchmarks](evaluation/explore/AUTO.md) · [Other benchmarks](evaluation/) · [How it works](docs/)
 
 ## How much time does it save?
+
+On [15 new issues across four Python projects](evaluation/explore/AUTO.md), the agent solved **10/15 in 135.60 s** with automatic routing at a four-file threshold. Always using `fast` solved the same ten in 359.21 s. Always using `direct` took 98.25 s and solved nine. These are single runs before grading, with three other tickets excluded because the reference solutions failed locally.
+
+In a separate follow-up, we let the agent reopen a file named in a rejected edit. That version solved **11/15 in 133.96 s**. We added the rule after seeing these failures. [See the test costs and two end-to-end runs](evaluation/explore/AUTO.md#does-keeping-one-server-warm-actually-help).
+
+![How routing affects time and the number of issues solved](docs/auto.svg)
+
+<details>
+<summary>Earlier results on the 15 issues used to tune routing</summary>
 
 On [15 Django, pytest and Sphinx issues](evaluation/explore/TRANSFER.md), the experimental `direct` profile proposed patches in **94.49 s** versus **342.53 s** with `fast`. Each fixed **10/15**, with nine fixes in common. A repeat of `direct` took **94.29 s** and produced all 15 patches byte for byte. Most of the time saving came from shorter answers. These times exclude grading and server startup.
 
 ![Time to propose patches and the issues each profile solved](docs/transfer.svg)
+
+</details>
 
 <details>
 <summary>Why we added the file selection shortcut</summary>
@@ -124,18 +135,41 @@ curl -q --noproxy '*' -i http://127.0.0.1:18042/v1/chat/completions \
 
 Give the experimental agent a local Git repository and an issue description. It searches Python sources, reads relevant sections and writes one patch for review. It can change multiple files. It never applies the patch or runs project code.
 
+**Preview the decision on CPU.** Run from the Glimmer Spark directory with the project set to a trusted local Git checkout.
+
+```bash
+python3 -m evaluation.explore.propose /path/to/project --auto --preview \
+  --issue "Make order_total() include shipping in both the store and the cart."
+```
+
+**Generate a patch.** Replace `--preview` with `--out proposal.patch`. The default `--auto` setting chooses reasoning when the same named symbol is defined in at least two files among the top ten hits. Otherwise it starts with a direct answer. Try `--min-files 4` for the calibrated setting. If the first direct answer fails validation, the agent can switch to reasoning without reloading the model.
+
 Run from Glimmer Spark with the Q4 target and INT4 draft installed. This starts its own server (code6 by default), so the lab and port 18042 must be free.
 
 ```bash
-python3 -m evaluation.explore.propose /path/to/project --fast \
-  --issue "Preserve the original insertion order when updating a queue item." \
+python3 -m evaluation.explore.propose /path/to/project --auto --min-files 4 \
+  --issue "Make order_total() include shipping in both the store and the cart." \
   --out proposal.patch
 git -C /path/to/project apply --check "$PWD/proposal.patch"
 ```
 
-The agent reads committed UTF-8 Python files from `HEAD` into memory. It ignores symlinks, uncommitted work and paths with spaces. Use a trusted repository and review every change. A clean apply check only verifies that the patch fits. Use `--issue -` to read a description from stdin. Omit `--fast` to have the model choose locations on every issue. Each step gets one retry for invalid output. Only a truncated answer raises the retry budget from 2,048 to 4,096 tokens. [How we tested it](evaluation/explore/)
+The agent reads committed UTF-8 Python files from `HEAD` into memory. It ignores symlinks, uncommitted work and paths with spaces. Use a trusted repository and review every change. A clean apply check only verifies that the patch fits. Use `--issue -` to read a description from stdin. Omit both `--fast` and `--auto` to have the model choose locations on every issue. Each step gets one retry for invalid output. Only a truncated answer raises the retry budget from 2,048 to 4,096 tokens. [How we tested it](evaluation/explore/)
 
-With `--fast`, the agent first checks for unambiguous Python traceback locations or qualified names in your issue. Add `--direct` to try the faster plain-text profile. It can miss related files. The command warns when only apparent comments or blank lines change. The local command allows extra recovery for formatting and truncation, so its behavior can differ from [the benchmark](evaluation/explore/TRANSFER.md).
+With `--fast` or `--auto`, the agent first checks for unambiguous Python traceback locations or qualified names in your issue. Use `--fast --direct` to force the experimental plain-text profile. It can miss related files. The command warns when only apparent comments or blank lines change. The local command allows extra recovery for formatting and truncation, so its behavior can differ from [the benchmark](evaluation/explore/TRANSFER.md).
+
+**Process several independent issues with one model load.** Save one JSON object per line in `issues.jsonl`.
+
+```jsonl
+{"issue":"Trim whitespace on both ends in strings.clean()."}
+{"issue":"Make order_total() sum the line items in both implementations."}
+```
+
+```bash
+python3 -m evaluation.explore.propose /path/to/project --auto \
+  --batch issues.jsonl --out proposals
+```
+
+On three small edits, one batch took 9.29 s versus 20.59 s for separate launches. All patch hashes matched. The batch uses one immutable revision. Each issue starts from that revision, with no edits from earlier proposals. The new directory contains numbered patches and a `report.jsonl` with routes, calls, revision, token counts and timing. A missing patch leaves a gap in the numbering. The command finishes the remaining issues and exits with an error if any produced no patch. [Measurements and calibration](evaluation/explore/AUTO.md)
 
 If a patch fixes the bug but breaks another test, try removing one change at a time without calling the model. This works on proposals with two to four hunks. It writes separate candidates for review and runs no code from the target project.
 
@@ -162,7 +196,7 @@ Your editor and agents use one Chat Completions endpoint. With Glimmer and DFlas
 | Other model or missing pair, recognized edit | `lookup` proposes text from the prompt using native ngram-simple. |
 | Other model, free text, tools or JSON | `plain` takes priority when a second engine is available. |
 
-For generic models, the [router](docs/routing.md) looks for an English or French editing instruction outside the code and at least 32 characters of recognizable source. Set the optional JSON field `glimmer_intent` to `edit` or `generate` to clarify the task. Tools and structured output take precedence. Check `X-Glimmer-Reason` for the decision. If the preferred engine is busy, the other can take over. These fixed rules cannot guarantee the fastest route for every request. Automatic routing excludes the experimental `direct` profile because it failed calculation and JSON tests.
+For generic models, the [router](docs/routing.md) looks for an English or French editing instruction outside the code and at least 32 characters of recognizable source. Set the optional JSON field `glimmer_intent` to `edit` or `generate` to clarify the task. Tools and structured output take precedence. Check `X-Glimmer-Reason` for the decision. If the preferred engine is busy, the other can take over. These fixed rules cannot guarantee the fastest route for every request. The chat gateway excludes the experimental `direct` profile because it failed calculation and JSON tests.
 
 **Memory and concurrency.** By default the GB10 starts with four slots if available memory is at least twice the model file size plus 36 GiB. Otherwise it starts with one. Other GPUs default to one slot. By default, two or more slots start two processes, each with its own weights and cache. Use [`--single-engine`](docs/memory.md) to share one copy across slots. This keeps `batch` or `plain` and gives up the dedicated `code6` or `lookup` slot. The memory check then counts one model file plus the same reserve. On our [four-slot test](docs/memory.md), the single engine reduced the observed memory footprint by about 19 GiB. The memory estimate is approximate. Start with `--slots 1` for large models. The default context is 16,384 tokens per slot, subject to the model’s limit.
 
